@@ -42,17 +42,24 @@ export default function Pagina() {
 
         <HorasDeTrabalho precos={d.precos} />
 
-        <section id="ranking" className="duas-colunas">
-          <div>
+        {d.movimentos.length ? (
+          <section id="ranking" className="duas-colunas">
+            <div>
+              <h2>Mais jogados</h2>
+              <TabelaRanking linhas={d.ranking} />
+            </div>
+            <div className="coluna-fixa">
+              <h2>Quem mais mudou em 7 dias</h2>
+              <p className="apoio">Pico de ontem contra o mesmo dia da semana passada, entre jogos com pelo menos 2 mil jogadores.</p>
+              <Movimentos linhas={d.movimentos} />
+            </div>
+          </section>
+        ) : (
+          <section id="ranking">
             <h2>Mais jogados</h2>
             <TabelaRanking linhas={d.ranking} />
-          </div>
-          <div>
-            <h2>Quem mais mudou em 7 dias</h2>
-            <p className="apoio">Pico de ontem contra o mesmo dia da semana passada, entre jogos com pelo menos 2 mil jogadores.</p>
-            <Movimentos linhas={d.movimentos} />
-          </div>
-        </section>
+          </section>
+        )}
 
         <Previsao linhas={d.previsao} acuracia={d.acuracia} />
 

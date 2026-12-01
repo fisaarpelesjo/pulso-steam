@@ -71,7 +71,8 @@ main > section.abertura { padding-top: 2.5rem; }
 .nota-calor { display: block; margin-bottom: 0.35rem; }
 .legenda i { display: inline-block; width: 14px; height: 10px; margin: 0 1px; vertical-align: middle; border-radius: 2px; }
 
-.duas-colunas { display: grid; grid-template-columns: 3fr 2fr; gap: 2.5rem; }
+.duas-colunas { display: grid; grid-template-columns: 3fr 2fr; gap: 2.5rem; align-items: start; }
+.coluna-fixa { position: sticky; top: 20px; }
 @media (max-width: 820px) { .duas-colunas { grid-template-columns: 1fr; } }
 
 /* Tabelas como a lista de jogos da loja: faixas escuras alternadas, realce ao passar o mouse. */
