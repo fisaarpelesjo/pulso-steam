@@ -34,13 +34,13 @@ export function Previsao({ linhas, acuracia }: { linhas: LinhaPrevisao[]; acurac
       <h2>Previsão das próximas 24 horas</h2>
       {!linhas.length ? (
         <p className="vazio">
-          Um modelo ARIMA no BigQuery ML passa a prever os jogadores de cada jogo assim que houver 72 horas de coleta.
+          Um modelo estatístico passa a prever os jogadores de cada jogo assim que houver 72 horas de histórico.
           A previsão de ontem aparece aqui ao lado do que de fato aconteceu, com o erro medido.
         </p>
       ) : (
         <>
           <p className="apoio">
-            Modelo ARIMA_PLUS no BigQuery ML, um por jogo, treinado todo dia com até 28 dias de leituras horárias.
+            Previsão estatística, uma por jogo, atualizada todo dia com até 28 dias de histórico hora a hora.
             Faixa: intervalo de 90%. Pontos: jogadores medidos de verdade.
           </p>
           {total && (

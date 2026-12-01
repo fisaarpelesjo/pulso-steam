@@ -10,14 +10,14 @@ const GA = process.env.NEXT_PUBLIC_GA_ID ?? "";
 const URL_SITE = "https://fisaarpelesjo.github.io/pulso-steam";
 const DESCRICAO =
   "Quantas pessoas estão jogando agora na Steam: jogadores online dos jogos mais jogados, hora a hora, " +
-  "preço no Brasil contra os EUA e efeito das promoções. Pipeline no BigQuery e agente de IA no Telegram.";
+  "preço no Brasil contra os EUA, previsão para as próximas horas e efeito das promoções.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(`${URL_SITE}/`),
   title: "Pulso Steam: quantas pessoas estão jogando agora na Steam",
   description: DESCRICAO,
   keywords: ["jogadores online Steam", "jogos mais jogados Steam", "ranking Steam", "preço Steam Brasil",
-    "promoção Steam", "SteamDB", "BigQuery", "engenharia de dados", "portfólio de dados"],
+    "promoção Steam", "SteamDB", "jogadores Steam hoje"],
   authors: [{ name: "Filipe Sales", url: "https://linkedin.com/in/fisaarpelesjo" }],
   creator: "Filipe Sales",
   alternates: { canonical: `${URL_SITE}/` },

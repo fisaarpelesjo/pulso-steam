@@ -74,8 +74,8 @@ export default function Pagina() {
             {d.boletins[0].texto.split(/\n+/).map((p) => <p key={p.slice(0, 40)}>{p}</p>)}
             <p className="nota">
               {d.boletins[0].por_ia
-                ? "Escrito pela IA a partir dos números do pipeline; cada número do texto foi conferido contra os dados antes de publicar."
-                : "Gerado a partir dos números do pipeline."}
+                ? "Escrito pela IA a partir dos números deste site; cada número do texto foi conferido antes de publicar."
+                : "Gerado a partir dos números deste site."}
             </p>
           </section>
         )}
@@ -83,11 +83,8 @@ export default function Pagina() {
         <section id="autor" className="autor">
           <h2>Quem fez</h2>
           <p>
-            Filipe Sales, engenheiro de dados e analytics engineer, com 7 anos de desenvolvimento de software. No trabalho
-            cuido de pipelines no BigQuery, modelos no Power BI, atribuição de mídia paga e um agente de IA de analytics.
-            Este projeto refaz essa mesma cadeia com dados públicos, do zero.
+            Filipe Sales, engenheiro de dados e analytics engineer, com 7 anos de desenvolvimento de software.
           </p>
-          <p className="stack">Feito com Python, Google BigQuery, SQL, BigQuery ML, IA generativa e Next.js.</p>
           <p>Aberto a vagas remotas (CLT ou PJ) e a projetos freelance de dados, BI e desenvolvimento web.</p>
           <ul className="contatos">
             <li><a href="https://linkedin.com/in/fisaarpelesjo" rel="noopener">LinkedIn</a></li>
