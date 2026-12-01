@@ -1,7 +1,7 @@
 """Linha de comando do pipeline: `python -m pulso <etapa>`.
 
 Etapas:
-  hora     coleta os jogadores online de todo o catálogo (timer de hora em hora)
+  hora     coleta os jogadores online de todo o catálogo e recarrega o BigQuery (timer de hora em hora)
   dia      atualiza catálogo, loja (BR e EUA) e câmbio, carrega o BigQuery,
            roda os modelos e os testes de dados (timer diário)
   carregar só a carga + modelos + testes
@@ -48,7 +48,9 @@ def main(argv: list[str]) -> int:
         if not conn.execute("SELECT 1 FROM jogos LIMIT 1").fetchone():
             log.info("Catálogo vazio: %s jogos", coleta.atualizar_catalogo(conn))
         log.info("Jogadores: %s leituras", coleta.coletar_jogadores(conn))
-        return 0
+        # Carga + modelos levam menos de um minuto e load jobs são gratuitos: o site e o
+        # agente veem a hora que acabou de ser coletada.
+        return carregar() if os.environ.get("GCP_PROJETO") else 0
     if etapa == "dia":
         log.info("Catálogo: %s jogos", coleta.atualizar_catalogo(conn))
         log.info("Câmbio: %s dias", coleta.coletar_ptax(conn))
