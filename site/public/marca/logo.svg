@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 660 128">
+  <rect width="128" height="128" rx="28" fill="#171A21"/>
+  <rect x="6" y="6" width="116" height="116" rx="23" fill="none" stroke="#2A475E" stroke-width="2"/>
+  <path d="M19 73h21.5l11-31 16.5 54 14.5-38 7.5 15h19" fill="none" stroke="#66C0F4" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="109" cy="73" r="6.5" fill="#BEEE11"/>
+  <text x="152" y="88" font-family="IBM Plex Sans, Arial, sans-serif" font-size="64" font-weight="700" letter-spacing="6" fill="#FFFFFF">PULSO</text>
+  <text x="156" y="116" font-family="IBM Plex Sans, Arial, sans-serif" font-size="17" font-weight="500" letter-spacing="4.5" fill="#66C0F4">JOGADORES DA STEAM, HORA A HORA</text>
+</svg>

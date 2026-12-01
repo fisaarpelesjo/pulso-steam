@@ -46,7 +46,8 @@ h3 { font-size: 1.05rem; font-weight: 500; }
 .topo-dentro, main, .rodape { max-width: var(--largura); margin: 0 auto; padding: 0 1.25rem; }
 .topo-dentro { display: flex; justify-content: space-between; align-items: center; gap: 1rem; min-height: 64px; flex-wrap: wrap; }
 .marca { font-weight: 700; font-size: 1.15rem; letter-spacing: 0.04em; color: #FFFFFF; text-transform: uppercase; }
-.marca span { color: var(--destaque); }
+.marca { display: inline-flex; align-items: center; gap: 0.6rem; letter-spacing: 0.12em; }
+.marca img { display: block; }
 .topo nav { display: flex; gap: 1.5rem; flex-wrap: wrap; }
 .topo nav a { color: #DCDEDF; text-transform: uppercase; font-size: 0.85rem; letter-spacing: 0.06em; font-weight: 500; }
 .topo nav a:hover { color: var(--destaque); }

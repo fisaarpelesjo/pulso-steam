@@ -4,6 +4,7 @@ import { carregar } from "@/lib/dados";
 import { dataHora, diaCurto, milhar } from "@/lib/formato";
 
 const BOT = process.env.NEXT_PUBLIC_TELEGRAM_BOT ?? "";
+const BASE = process.env.NEXT_PUBLIC_BASE ?? "";
 const REPO = "https://github.com/fisaarpelesjo/pulso-steam";
 
 const ETAPAS = [
@@ -22,7 +23,7 @@ export default function Pagina() {
     <>
       <header className="topo">
         <div className="topo-dentro">
-          <a href="#inicio" className="marca"><span>Pulso</span> Steam</a>
+          <a href="#inicio" className="marca"><img src={`${BASE}/marca/simbolo.svg`} alt="" width={32} height={32} />Pulso</a>
           <nav aria-label="Seções">
             <a href="#ranking">Ranking</a>
             <a href="#precos">Preços</a>
