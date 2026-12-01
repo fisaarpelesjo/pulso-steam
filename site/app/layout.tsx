@@ -28,9 +28,9 @@ export const metadata: Metadata = {
   openGraph: {
     type: "website", locale: "pt_BR", url: `${URL_SITE}/`, siteName: "Pulso Steam",
     title: "Quantas pessoas estão jogando agora na Steam", description: DESCRICAO,
-    images: [{ url: "og.png", width: 1200, height: 630, alt: "Pulso Steam: quantas pessoas estão jogando agora na Steam" }],
+    images: [{ url: "og-v2.png", width: 1200, height: 630, alt: "Pulso Steam: quantas pessoas estão jogando agora na Steam" }],
   },
-  twitter: { card: "summary_large_image", title: "Quantas pessoas estão jogando agora na Steam", description: DESCRICAO, images: ["og.png"] },
+  twitter: { card: "summary_large_image", title: "Quantas pessoas estão jogando agora na Steam", description: DESCRICAO, images: ["og-v2.png"] },
 };
 
 // Dados estruturados: o conjunto de dados (aparece no Google Dataset Search) e o autor.
