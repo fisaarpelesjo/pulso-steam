@@ -18,7 +18,7 @@ export function TabelaRanking({ linhas }: { linhas: Ranking[] }) {
             <td className="num">{l.posicao}</td>
             <td className="celula-capa"><Capa appid={l.appid} url={l.capa_url} /></td>
             <td>
-              <a href={`https://store.steampowered.com/app/${l.appid}`} rel="noopener">{l.nome}</a>
+              <a href={`${process.env.NEXT_PUBLIC_BASE ?? ""}/jogo/${l.appid}/`}>{l.nome}</a>
               <span className="barra" style={{ width: `${(l.pico / maior) * 100}%` }} aria-hidden />
             </td>
             <td className="num">{milhar(l.pico)}</td>

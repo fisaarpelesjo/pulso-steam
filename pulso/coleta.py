@@ -24,10 +24,19 @@ CREATE TABLE IF NOT EXISTS jogadores (
 CREATE TABLE IF NOT EXISTS loja (
     appid INTEGER, pais TEXT, dia TEXT, nome TEXT, gratuito INTEGER, generos TEXT,
     lancamento TEXT, em_breve INTEGER, moeda TEXT, preco_inicial REAL, preco_final REAL,
-    desconto_pct INTEGER, capa TEXT,
+    desconto_pct INTEGER, capa TEXT, fundo TEXT,
     PRIMARY KEY (appid, pais, dia)
 );
 CREATE TABLE IF NOT EXISTS ptax (dia TEXT PRIMARY KEY, ptax REAL);
+CREATE TABLE IF NOT EXISTS salario_minimo (mes TEXT PRIMARY KEY, valor REAL);
+CREATE TABLE IF NOT EXISTS boletins (semana TEXT PRIMARY KEY, texto TEXT, por_ia INTEGER);
+CREATE TABLE IF NOT EXISTS execucoes (
+    quando TEXT PRIMARY KEY, etapa TEXT, segundos REAL, linhas TEXT, testes TEXT, aprovado INTEGER
+);
+CREATE TABLE IF NOT EXISTS previsoes (
+    feita_em TEXT, appid INTEGER, hora TEXT, previsto REAL, minimo REAL, maximo REAL,
+    PRIMARY KEY (feita_em, appid, hora)
+);
 """
 
 
@@ -37,8 +46,9 @@ def abrir(banco: Path) -> sqlite3.Connection:
     conn.row_factory = sqlite3.Row
     conn.executescript(ESQUEMA)
     colunas = {c[1] for c in conn.execute("PRAGMA table_info(loja)")}
-    if "capa" not in colunas:  # bancos criados antes da coluna existir
-        conn.execute("ALTER TABLE loja ADD COLUMN capa TEXT")
+    for coluna in ("capa", "fundo"):  # bancos criados antes das colunas existirem
+        if coluna not in colunas:
+            conn.execute(f"ALTER TABLE loja ADD COLUMN {coluna} TEXT")
     return conn
 
 
@@ -89,9 +99,9 @@ def coletar_loja(conn: sqlite3.Connection, baixar=steam.baixar_json, hoje: date 
                 d = None
             if d:
                 conn.execute(
-                    "INSERT OR REPLACE INTO loja VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)",
+                    "INSERT OR REPLACE INTO loja VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
                     (appid, pais, hoje.isoformat(), d["nome"], int(d["gratuito"]), json.dumps(d["generos"], ensure_ascii=False),
-                     d["lancamento"], int(d["em_breve"]), d["moeda"], d["preco_inicial"], d["preco_final"], d["desconto_pct"], d["capa"]))
+                     d["lancamento"], int(d["em_breve"]), d["moeda"], d["preco_inicial"], d["preco_final"], d["desconto_pct"], d["capa"], d["fundo"]))
                 gravados += 1
             time.sleep(pausa)
         conn.commit()
@@ -102,5 +112,13 @@ def coletar_ptax(conn: sqlite3.Connection, baixar=steam.baixar_json, hoje: date 
     hoje = hoje or datetime.now(timezone.utc).date()
     linhas = bcb.ptax((hoje - timedelta(days=dias)).isoformat(), hoje.isoformat(), baixar)
     conn.executemany("INSERT OR REPLACE INTO ptax VALUES (:dia, :ptax)", linhas)
+    conn.commit()
+    return len(linhas)
+
+
+def coletar_salario(conn: sqlite3.Connection, baixar=steam.baixar_json, hoje: date | None = None, meses: int = 24) -> int:
+    hoje = hoje or datetime.now(timezone.utc).date()
+    linhas = bcb.salario_minimo((hoje - timedelta(days=31 * meses)).isoformat(), hoje.isoformat(), baixar)
+    conn.executemany("INSERT OR REPLACE INTO salario_minimo VALUES (:mes, :valor)", linhas)
     conn.commit()
     return len(linhas)

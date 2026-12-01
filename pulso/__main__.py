@@ -28,14 +28,25 @@ def _bigquery():
     return bigquery.Client(project=projeto, location="US"), projeto
 
 
-def carregar() -> int:
+def carregar(etapa: str = "carga") -> int:
+    """Carga + modelos + testes, registrada em `execucoes` (a página de saúde do pipeline lê dali)."""
+    import json
+    import time
+    from datetime import datetime, timezone
+
+    inicio = time.monotonic()
     cliente, projeto = _bigquery()
     conn = coleta.abrir(_banco())
-    log.info("Carga raw: %s", armazem.carregar_raw(conn, cliente, projeto))
+    linhas = armazem.carregar_raw(conn, cliente, projeto)
+    log.info("Carga raw: %s", linhas)
     log.info("Modelos: %s", armazem.executar_modelos(cliente, projeto))
     falhas = armazem.testar_dados(cliente, projeto)
     ruins = {k: v for k, v in falhas.items() if v}
     log.info("Testes de dados: %s", "todos passaram" if not ruins else ruins)
+    conn.execute("INSERT OR REPLACE INTO execucoes VALUES (?, ?, ?, ?, ?, ?)", (
+        datetime.now(timezone.utc).isoformat(timespec="seconds"), etapa, round(time.monotonic() - inicio, 1),
+        json.dumps(linhas), json.dumps(falhas), int(not ruins)))
+    conn.commit()
     return 1 if ruins else 0
 
 
@@ -50,12 +61,18 @@ def main(argv: list[str]) -> int:
         log.info("Jogadores: %s leituras", coleta.coletar_jogadores(conn))
         # Carga + modelos levam menos de um minuto e load jobs são gratuitos: o site e o
         # agente veem a hora que acabou de ser coletada.
-        return carregar() if os.environ.get("GCP_PROJETO") else 0
+        return carregar("hora") if os.environ.get("GCP_PROJETO") else 0
     if etapa == "dia":
         log.info("Catálogo: %s jogos", coleta.atualizar_catalogo(conn))
         log.info("Câmbio: %s dias", coleta.coletar_ptax(conn))
+        log.info("Salário mínimo: %s meses", coleta.coletar_salario(conn))
         log.info("Loja: %s páginas", coleta.coletar_loja(conn))
-        return carregar()
+        resultado = carregar("dia")
+        cliente, projeto = _bigquery()
+        from datetime import date
+        previstas = armazem.prever(conn, cliente, projeto, date.today().isoformat())
+        log.info("Previsão BigQuery ML: %s", f"{previstas} horas previstas" if previstas else "histórico ainda curto")
+        return carregar("dia") if previstas else resultado
     if etapa == "carregar":
         return carregar()
     print(__doc__)

@@ -1,5 +1,5 @@
 -- Preço diário no Brasil (BRL) e nos EUA (USD), lado a lado, com a PTAX do dia
--- (fim de semana e feriado herdam a última cotação conhecida).
+-- (fim de semana e feriado herdam a última cotação conhecida) e o salário mínimo vigente.
 CREATE OR REPLACE TABLE `{{projeto}}.staging.stg_precos` AS
 WITH br AS (
   SELECT appid, dia, preco_inicial, preco_final, desconto_pct, gratuito
@@ -24,7 +24,9 @@ SELECT
   br.preco_final AS preco_brl,
   br.desconto_pct,
   us.preco_final_usd AS preco_usd,
-  cambio.ptax
+  cambio.ptax,
+  COALESCE(sm.valor, (SELECT valor FROM `{{projeto}}.raw.salario_minimo` ORDER BY mes DESC LIMIT 1)) AS salario_minimo
 FROM br
 LEFT JOIN us USING (appid, dia)
-LEFT JOIN cambio USING (dia);
+LEFT JOIN cambio USING (dia)
+LEFT JOIN `{{projeto}}.raw.salario_minimo` AS sm ON sm.mes = DATE_TRUNC(br.dia, MONTH);

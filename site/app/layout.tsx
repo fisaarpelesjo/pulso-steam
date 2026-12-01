@@ -14,7 +14,7 @@ const DESCRICAO =
 
 export const metadata: Metadata = {
   metadataBase: new URL(`${URL_SITE}/`),
-  title: "Pulso: quem está jogando agora na Steam",
+  title: "Pulso Steam: quantas pessoas estão jogando agora na Steam",
   description: DESCRICAO,
   keywords: ["jogadores online Steam", "jogos mais jogados Steam", "ranking Steam", "preço Steam Brasil",
     "promoção Steam", "SteamDB", "BigQuery", "engenharia de dados", "portfólio de dados"],
@@ -26,11 +26,11 @@ export const metadata: Metadata = {
   verification: process.env.NEXT_PUBLIC_GOOGLE_VERIFICACAO ? { google: process.env.NEXT_PUBLIC_GOOGLE_VERIFICACAO } : undefined,
   icons: { apple: "apple-touch-icon.png" },
   openGraph: {
-    type: "website", locale: "pt_BR", url: `${URL_SITE}/`, siteName: "Pulso",
-    title: "Quem está jogando agora na Steam", description: DESCRICAO,
-    images: [{ url: "og.png", width: 1200, height: 630, alt: "Pulso: quem está jogando agora na Steam" }],
+    type: "website", locale: "pt_BR", url: `${URL_SITE}/`, siteName: "Pulso Steam",
+    title: "Quantas pessoas estão jogando agora na Steam", description: DESCRICAO,
+    images: [{ url: "og.png", width: 1200, height: 630, alt: "Pulso Steam: quantas pessoas estão jogando agora na Steam" }],
   },
-  twitter: { card: "summary_large_image", title: "Quem está jogando agora na Steam", description: DESCRICAO, images: ["og.png"] },
+  twitter: { card: "summary_large_image", title: "Quantas pessoas estão jogando agora na Steam", description: DESCRICAO, images: ["og.png"] },
 };
 
 // Dados estruturados: o conjunto de dados (aparece no Google Dataset Search) e o autor.

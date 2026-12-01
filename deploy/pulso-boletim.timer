@@ -1,0 +1,9 @@
+[Unit]
+Description=Pulso Steam: boletim toda segunda às 09:00 em São Paulo
+
+[Timer]
+OnCalendar=Mon *-*-* 12:00:00
+Persistent=true
+
+[Install]
+WantedBy=timers.target

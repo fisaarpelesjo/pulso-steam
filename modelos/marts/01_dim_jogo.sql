@@ -12,5 +12,6 @@ SELECT
   IF(ARRAY_LENGTH(generos) > 0, generos[OFFSET(0)], NULL) AS genero_principal,
   lancamento_texto,
   CONCAT('https://store.steampowered.com/app/', CAST(appid AS STRING)) AS url_loja,
-  COALESCE(capa, CONCAT('https://cdn.cloudflare.steamstatic.com/steam/apps/', CAST(appid AS STRING), '/capsule_231x87.jpg')) AS capa_url
+  COALESCE(capa, CONCAT('https://cdn.cloudflare.steamstatic.com/steam/apps/', CAST(appid AS STRING), '/capsule_231x87.jpg')) AS capa_url,
+  COALESCE(fundo, CONCAT('https://cdn.cloudflare.steamstatic.com/steam/apps/', CAST(appid AS STRING), '/library_hero.jpg')) AS fundo_url
 FROM `{{projeto}}.staging.stg_jogos`;

@@ -1,6 +1,6 @@
 # Pulso Steam
 
-Quem está jogando agora na Steam, hora a hora. Um projeto de dados de ponta a ponta com dados públicos: coleta por API, data warehouse no Google BigQuery, modelagem em SQL com testes de dados, modelo semântico no Power BI, agente de IA de analytics no Telegram e um site estático com os resultados.
+Quantas pessoas estão jogando agora na Steam, hora a hora. Um projeto de dados de ponta a ponta com dados públicos: coleta por API, data warehouse no Google BigQuery, modelagem em SQL com testes de dados, modelo semântico no Power BI, agente de IA de analytics no Telegram e um site estático com os resultados.
 
 Feito por [Filipe Sales](https://linkedin.com/in/fisaarpelesjo), engenheiro de dados e analytics engineer.
 

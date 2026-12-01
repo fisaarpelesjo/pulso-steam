@@ -22,6 +22,8 @@ def falso(url: str):
             "release_date": {"date": "21 ago. 2012", "coming_soon": False},
             "price_overview": {"currency": "BRL", "initial": 5999, "final": 2999, "discount_percent": 50},
             "header_image": "https://cdn/730/header_abc.jpg"}}}
+    if "sgs.1619" in url:
+        return [{"data": "01/11/2026", "valor": "1621.00"}]
     if "bcb.gov.br" in url:
         return [{"data": "28/11/2026", "valor": "5.4321"}]
     raise AssertionError(url)
@@ -60,3 +62,9 @@ def test_ptax(tmp_path):
     conn = coleta.abrir(tmp_path / "p.db")
     assert coleta.coletar_ptax(conn, falso, hoje=date(2026, 12, 1)) == 1
     assert tuple(conn.execute("SELECT dia, ptax FROM ptax").fetchone()) == ("2026-11-28", 5.4321)
+
+
+def test_salario_minimo(tmp_path):
+    conn = coleta.abrir(tmp_path / "p.db")
+    assert coleta.coletar_salario(conn, falso, hoje=date(2026, 12, 1)) == 1
+    assert tuple(conn.execute("SELECT mes, valor FROM salario_minimo").fetchone()) == ("2026-11-01", 1621.0)

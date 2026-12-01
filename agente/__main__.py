@@ -48,6 +48,16 @@ def main(argv: list[str]) -> int:
     if etapa == "ouvir":
         telegram.ouvir(bot.tratar, bot.tratar_botao)
         return 0
+    if etapa == "boletim":
+        from datetime import date
+        from . import boletim
+        base = boletim.fatos(bot.executar, bot.projeto)
+        texto, por_ia = boletim.escrever(bot.cliente_ia, base)
+        boletim.gravar(Path(os.environ.get("PULSO_DADOS", "dados")) / "pulso.db", date.today(), texto, por_ia)
+        for chat in bot.assinaturas.todos():
+            telegram.enviar(chat, "📰 Boletim da semana\n\n" + texto)
+        logging.info("Boletim gravado (IA: %s)", por_ia)
+        return 0
     if etapa == "alertas":
         logging.info("Alertas enviados: %s", bot.alertar())
         if dono := os.environ.get("AGENTE_DONO_CHAT"):

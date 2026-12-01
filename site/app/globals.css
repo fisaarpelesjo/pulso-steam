@@ -48,6 +48,7 @@ h3 { font-size: 1.05rem; font-weight: 500; }
 .marca { font-weight: 700; font-size: 1.15rem; letter-spacing: 0.04em; color: #FFFFFF; text-transform: uppercase; }
 .marca { display: inline-flex; align-items: center; gap: 0.6rem; letter-spacing: 0.12em; }
 .marca img { display: block; }
+.marca span { color: var(--destaque); }
 .topo nav { display: flex; gap: 1.5rem; flex-wrap: wrap; }
 .topo nav a { color: #DCDEDF; text-transform: uppercase; font-size: 0.85rem; letter-spacing: 0.06em; font-weight: 500; }
 .topo nav a:hover { color: var(--destaque); }
@@ -120,7 +121,8 @@ td small { display: block; color: var(--apagado); }
 .valor small { color: var(--apagado); font-size: 0.72rem; }
 @media (max-width: 640px) { .precos li { grid-template-columns: 1fr; gap: 0.3rem; } .preco-loja { justify-content: flex-start; } }
 
-.pergunte { }
+.boletim p { max-width: 66ch; font-size: 1.05rem; }
+.boletim .nota { font-size: 0.85rem; }
 .pergunte p { max-width: 62ch; }
 /* Botão verde de compra da loja. */
 .botao {
@@ -141,3 +143,75 @@ td small { display: block; color: var(--apagado); }
 
 .rodape-faixa { background: var(--barra); margin-top: 3rem; }
 .rodape { padding-top: 1.5rem; padding-bottom: 2.5rem; color: var(--apagado); font-size: 0.85rem; }
+
+/* Carrossel do topo: largura total, arte do jogo ao fundo, texto alinhado à grade de 1200px. */
+.carrossel { position: relative; height: clamp(320px, 42vw, 460px); overflow: hidden; background: #0E141B; }
+.slide { position: absolute; inset: 0; opacity: 0; transition: opacity 0.8s ease; pointer-events: none; }
+.slide.ativo { opacity: 1; pointer-events: auto; }
+@media (prefers-reduced-motion: reduce) { .slide { transition: none; } }
+.slide-fundo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 30%; }
+.slide::after { content: ""; position: absolute; inset: 0; background:
+  linear-gradient(90deg, rgba(14, 20, 27, 0.92) 0%, rgba(14, 20, 27, 0.7) 40%, rgba(14, 20, 27, 0.1) 75%),
+  linear-gradient(0deg, var(--fundo) 0%, transparent 35%); }
+.slide-texto { position: relative; z-index: 1; max-width: var(--largura); margin: 0 auto; padding: 3.5rem 1.25rem 0; }
+.slide-rotulo { margin: 0; color: var(--destaque); text-transform: uppercase; letter-spacing: 0.1em; font-size: 0.85rem; font-weight: 500; }
+.slide-jogo { border: 0; padding: 0; margin: 0.4rem 0 0; font-size: clamp(1.6rem, 4vw, 2.8rem); font-weight: 300; text-transform: none; letter-spacing: -0.01em; }
+.slide-jogo a { color: #FFFFFF; }
+.slide-numero { margin: 0.6rem 0 0; font-size: clamp(2.4rem, 6vw, 4.2rem); font-weight: 700; color: #FFFFFF; line-height: 1; }
+.slide-detalhe { margin: 0.4rem 0 0; color: var(--texto); max-width: 36ch; }
+.slide-pontos { position: absolute; z-index: 2; left: 50%; transform: translateX(-50%); bottom: 1.25rem; display: flex; gap: 0.5rem; }
+.slide-pontos button { width: 28px; height: 6px; border: 0; border-radius: 3px; background: rgba(199, 213, 224, 0.3); cursor: pointer; padding: 0; }
+.slide-pontos button.ativo { background: var(--destaque); }
+.slide-pontos button:focus-visible { outline: 2px solid var(--destaque); outline-offset: 3px; }
+
+/* Página do jogo */
+.jogo-topo { position: relative; min-height: 300px; overflow: hidden; background: #0E141B; }
+.jogo-fundo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0.45; }
+.jogo-topo::after { content: ""; position: absolute; inset: 0; background: linear-gradient(0deg, var(--fundo) 5%, transparent 70%); }
+.jogo-topo-dentro { position: relative; z-index: 1; max-width: var(--largura); margin: 0 auto; padding: 4rem 1.25rem 2rem;
+  display: flex; gap: 1.5rem; align-items: flex-end; flex-wrap: wrap; }
+.jogo-capa { width: 231px; height: 87px; object-fit: cover; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5); }
+.jogo-nome { margin: 0.3rem 0 0; font-size: clamp(2rem, 4.5vw, 3.2rem); }
+.jogo-sub { margin: 0.3rem 0 0; color: var(--apagado); }
+.numeros { display: grid; grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); gap: 2px; }
+.numeros > div { background: var(--linha); padding: 1rem 1.1rem; display: flex; flex-direction: column; gap: 0.2rem; }
+.numeros span { color: var(--apagado); font-size: 0.82rem; text-transform: uppercase; letter-spacing: 0.05em; }
+.numeros strong { color: #FFFFFF; font-size: 1.9rem; font-weight: 500; line-height: 1.1; }
+.numeros small { color: var(--apagado); }
+.linha { display: block; width: 100%; height: auto; background: rgba(0, 0, 0, 0.2); border-radius: 4px; }
+.linha-grade { stroke: #2A3B4C; stroke-width: 1; }
+.linha-eixo { fill: var(--apagado); font: 400 11px var(--fonte-texto), Arial, sans-serif; }
+.linha-area { fill: rgba(102, 192, 244, 0.15); }
+.linha-traco { fill: none; stroke: var(--destaque); stroke-width: 2.5; stroke-linejoin: round; }
+
+/* Insight das horas de trabalho */
+.horas-tese { font-size: clamp(1.3rem, 2.6vw, 1.9rem); font-weight: 300; color: #FFFFFF; max-width: 46ch; line-height: 1.35; margin: 0 0 0.75rem; }
+.horas-tese strong { font-weight: 700; color: var(--destaque); }
+.horas-lista { list-style: none; padding: 0; margin: 1.25rem 0 0; }
+.horas-lista li { display: grid; grid-template-columns: minmax(10rem, 16rem) 1fr 14rem; gap: 1rem; align-items: center; padding: 0.5rem 0.75rem; margin-bottom: 2px; background: var(--linha); }
+.horas-lista .nome { display: flex; align-items: center; gap: 0.6rem; color: #DCDEDF; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.horas-lista .capa { width: 64px; height: 24px; }
+.horas-barras { display: flex; flex-direction: column; gap: 3px; }
+.horas-barras span { height: 8px; border-radius: 1px; }
+.horas-barras .br { background: var(--destaque); }
+.horas-barras .eua { background: #5C6B7A; }
+.horas-valores { display: flex; flex-direction: column; font-size: 0.88rem; color: #FFFFFF; }
+.horas-valores small { color: var(--apagado); }
+@media (max-width: 700px) { .horas-lista li { grid-template-columns: 1fr; } }
+
+/* Previsão */
+.previsoes { margin-top: 1rem; }
+.previsao-jogo { margin: 0; }
+.previsao-jogo figcaption { color: #DCDEDF; margin-bottom: 0.4rem; }
+.previsao-faixa { fill: rgba(102, 192, 244, 0.18); }
+.previsao-linha { fill: none; stroke: var(--destaque); stroke-width: 2; stroke-dasharray: 5 4; }
+.previsao-real { fill: var(--verde-texto); }
+
+/* Linhagem */
+.linhagem { display: block; min-width: 900px; width: 100%; height: auto; }
+.linhagem-camada { fill: var(--apagado); font: 500 12px var(--fonte-texto), Arial, sans-serif; text-transform: uppercase; letter-spacing: 0.08em; }
+.linhagem-liga { fill: none; stroke: #3A6E8F; stroke-width: 1.2; opacity: 0.7; }
+.linhagem-no { fill: var(--linha); stroke: #2A475E; }
+.linhagem-no.marts { stroke: var(--destaque); }
+.linhagem-no.ml { stroke: var(--verde-texto); }
+.linhagem-nome { fill: #DCDEDF; font: 400 12px var(--fonte-texto), Arial, sans-serif; }
