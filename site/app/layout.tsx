@@ -1,10 +1,9 @@
 import type { Metadata } from "next";
-import { Bricolage_Grotesque, IBM_Plex_Sans } from "next/font/google";
+import { IBM_Plex_Sans } from "next/font/google";
 import Script from "next/script";
 import "./globals.css";
 
-const titulo = Bricolage_Grotesque({ subsets: ["latin"], variable: "--fonte-titulo", display: "swap", weight: ["500", "700", "800"] });
-const texto = IBM_Plex_Sans({ subsets: ["latin"], variable: "--fonte-texto", display: "swap", weight: ["400", "500", "600"] });
+const texto = IBM_Plex_Sans({ subsets: ["latin"], variable: "--fonte-texto", display: "swap", weight: ["300", "400", "500", "600", "700"] });
 
 const GA = process.env.NEXT_PUBLIC_GA_ID ?? "";
 
@@ -17,7 +16,7 @@ export const metadata: Metadata = {
 
 export default function Raiz({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="pt-BR" className={`${titulo.variable} ${texto.variable}`}>
+    <html lang="pt-BR" className={texto.variable}>
       <body>
         {children}
         {GA && (

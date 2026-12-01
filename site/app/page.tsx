@@ -21,13 +21,16 @@ export default function Pagina() {
   return (
     <>
       <header className="topo">
-        <a href="#inicio" className="marca">Pulso Steam</a>
-        <nav aria-label="Seções">
-          <a href="#ranking">Ranking</a>
-          <a href="#precos">Preços</a>
-          <a href="#como-funciona">Como funciona</a>
-          <a href="#autor">Autor</a>
-        </nav>
+        <div className="topo-dentro">
+          <a href="#inicio" className="marca"><span>Pulso</span> Steam</a>
+          <nav aria-label="Seções">
+            <a href="#ranking">Ranking</a>
+            <a href="#precos">Preços</a>
+            <a href="#pergunte">Pergunte</a>
+            <a href="#como-funciona">Como funciona</a>
+            <a href="#autor">Autor</a>
+          </nav>
+        </div>
       </header>
 
       <main id="inicio">
@@ -104,8 +107,10 @@ export default function Pagina() {
         </section>
       </main>
 
-      <footer className="rodape">
-        <p>Dados: API da Steam, SteamSpy e Banco Central. Projeto independente, sem ligação com a Valve.</p>
+      <footer className="rodape-faixa">
+        <div className="rodape">
+          <p>Dados: API da Steam, SteamSpy e Banco Central. Projeto independente, sem ligação com a Valve. Steam é marca da Valve Corporation.</p>
+        </div>
       </footer>
     </>
   );

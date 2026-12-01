@@ -62,7 +62,10 @@ export function PrecoRegional({ linhas }: { linhas: Preco[] }) {
                 <span className={diferenca < 0 ? "abaixo" : "acima"}
                       style={{ width: `${(Math.abs(diferenca) / meio) * 50}%`, [diferenca < 0 ? "right" : "left"]: "50%" }} />
               </span>
-              <span className="num">{brl(l.preco_brl)} <small>vs {usd(l.preco_usd)} ({pct(l.preco_br_vs_eua_pct, false)})</small></span>
+              <span className="preco-loja">
+                <span className={l.preco_br_vs_eua_pct < 100 ? "selo selo-verde" : "selo"}>{pct(l.preco_br_vs_eua_pct, false)}</span>
+                <span className="valor">{brl(l.preco_brl)}<small>EUA {usd(l.preco_usd)}</small></span>
+              </span>
             </li>
           );
         })}

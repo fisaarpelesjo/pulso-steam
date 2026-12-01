@@ -3,7 +3,7 @@
 import type { Calor } from "@/lib/dados";
 import { hora, milhar } from "@/lib/formato";
 
-const ESCALA = ["#F7E3C3", "#F4C58A", "#EE9E55", "#D9682F", "#B23A1E", "#7A1E1A"];
+const ESCALA = ["#1E3A52", "#23506E", "#2B6F96", "#3D93C4", "#66C0F4", "#BDE6FF"];
 
 function cor(fracao: number) {
   const i = Math.min(ESCALA.length - 1, Math.floor(fracao * ESCALA.length));
@@ -40,13 +40,13 @@ export function MapaDeCalor({ linhas }: { linhas: Calor[] }) {
               <g key={j.appid}>
                 <text x={0} y={y + 15} className="calor-jogo">{j.nome.length > 24 ? `${j.nome.slice(0, 23)}…` : j.nome}</text>
                 {Array.from({ length: inicio }, (_, k) => (
-                  <rect key={`v${k}`} x={rotulo + k * celula} y={y + 2} width={celula - 2} height={altura - 4} rx={2} fill="#E2E6EC" />
+                  <rect key={`v${k}`} x={rotulo + k * celula} y={y + 2} width={celula - 2} height={altura - 4} rx={2} fill="#16202D" />
                 ))}
                 {horas.map((h, k) => {
                   const n = valor.get(`${j.appid}|${h}`);
                   return (
                     <rect key={h} x={rotulo + (inicio + k) * celula} y={y + 2} width={celula - 2} height={altura - 4} rx={2}
-                          fill={n == null ? "#E2E6EC" : cor(n / j.pico_periodo)}>
+                          fill={n == null ? "#16202D" : cor(n / j.pico_periodo)}>
                       <title>{`${j.nome}, ${hora(h)}: ${n == null ? "sem leitura" : `${milhar(n)} jogadores`}`}</title>
                     </rect>
                   );
