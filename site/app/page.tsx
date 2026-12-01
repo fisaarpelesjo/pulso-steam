@@ -30,12 +30,23 @@ export default function Pagina() {
 
       <main id="inicio">
         <section className="abertura">
-          <h1>Quantas pessoas estão jogando agora na Steam</h1>
-          <p className="lide">
-            {r ? <>{milhar(r.jogos)} jogos acompanhados de hora em hora desde {diaCurto(r.desde)}, {milhar(r.leituras)} leituras até agora.</>
-               : <>Jogos mais jogados da Steam, acompanhados de hora em hora.</>}{" "}
-            Cada linha abaixo é um jogo; cada quadrado, uma hora das últimas 48.
-          </p>
+          <div className="lado-a-lado">
+            <div>
+              <h1>Quantas pessoas estão jogando agora na Steam</h1>
+              <p className="lide">
+                {r ? <>{milhar(r.jogos)} jogos acompanhados de hora em hora desde {diaCurto(r.desde)}, {milhar(r.leituras)} leituras até agora.</>
+                   : <>Jogos mais jogados da Steam, acompanhados de hora em hora.</>}{" "}
+                Cada linha abaixo é um jogo; cada quadrado, uma hora das últimas 48.
+              </p>
+            </div>
+            {r && (
+              <div className="numeros numeros-abertura">
+                <div><span>Jogos acompanhados</span><strong>{milhar(r.jogos)}</strong></div>
+                <div><span>Leituras até agora</span><strong>{milhar(r.leituras)}</strong></div>
+                <div><span>Última leitura</span><strong>{dataHora(r.atualizado_em).split(" às ")[1] ?? ""}</strong><small>{diaCurto(r.atualizado_em)}, horário de Brasília</small></div>
+              </div>
+            )}
+          </div>
           <MapaDeCalor linhas={d.calor} />
           {r?.atualizado_em && <p className="atualizado">Última leitura: {dataHora(r.atualizado_em)} (horário de Brasília).</p>}
         </section>
@@ -89,15 +100,21 @@ export default function Pagina() {
 
         <section id="autor" className="autor">
           <h2>Quem fez</h2>
-          <p>
-            Filipe Sales, engenheiro de dados e analytics engineer, com 7 anos de desenvolvimento de software.
-          </p>
-          <p>Aberto a vagas remotas (CLT ou PJ) e a projetos freelance de dados, BI e desenvolvimento web.</p>
-          <ul className="contatos">
-            <li><a href="https://linkedin.com/in/fisaarpelesjo" rel="noopener">LinkedIn</a></li>
-            <li><a href="https://github.com/fisaarpelesjo" rel="noopener">GitHub</a></li>
-            <li><a href="mailto:filipesalesaraujo@gmail.com">filipesalesaraujo@gmail.com</a></li>
-          </ul>
+          <div className="lado-a-lado">
+            <div>
+              <p className="autor-nome">Filipe Sales</p>
+              <p>Engenheiro de dados e analytics engineer, com 7 anos de desenvolvimento de software.</p>
+              <p>Aberto a vagas remotas (CLT ou PJ) e a projetos freelance de dados, BI e desenvolvimento web.</p>
+            </div>
+            <div className="cartao-contato">
+              <span>Fale comigo</span>
+              <a className="botao" href="mailto:filipesalesaraujo@gmail.com">filipesalesaraujo@gmail.com</a>
+              <div className="cartao-links">
+                <a href="https://linkedin.com/in/fisaarpelesjo" rel="noopener">LinkedIn</a>
+                <a href="https://github.com/fisaarpelesjo" rel="noopener">GitHub</a>
+              </div>
+            </div>
+          </div>
         </section>
       </main>
 

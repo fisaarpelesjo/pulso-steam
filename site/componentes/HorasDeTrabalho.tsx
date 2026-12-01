@@ -19,6 +19,8 @@ export function HorasDeTrabalho({ precos }: { precos: Preco[] }) {
   return (
     <section id="horas" className="horas">
       <h2>Mais barato no Brasil? Só em dólar</h2>
+      <div className="lado-a-lado">
+      <div>
       <p className="horas-tese">
         Convertido pelo dólar do dia, o jogo custa aqui <strong>{pct(dolar, false)}</strong> do preço americano.
         Medido em horas de trabalho com salário mínimo, ele custa <strong>{vezes?.toLocaleString("pt-BR", { maximumFractionDigits: 1 })} vezes mais</strong>.
@@ -27,6 +29,12 @@ export function HorasDeTrabalho({ precos }: { precos: Preco[] }) {
         Mediana de {validos.length} jogos pagos sem promoção. Brasil: preço na loja dividido pelo salário mínimo por hora
         (mínimo mensal do Banco Central ÷ 220 horas). EUA: preço dividido pelo mínimo federal de US$ 7,25 por hora.
       </p>
+      </div>
+      <div className="numeros numeros-horas">
+        <div><span>Em dólar, o jogo aqui custa</span><strong>{pct(dolar, false)}</strong><small>do preço americano</small></div>
+        <div className="destaque-forte"><span>Em horas de trabalho, custa</span><strong>{vezes?.toLocaleString("pt-BR", { maximumFractionDigits: 1 })}×</strong><small>mais que nos EUA</small></div>
+      </div>
+      </div>
       <ul className="horas-lista">
         {exemplos.map((p) => (
           <li key={p.appid}>

@@ -219,3 +219,18 @@ td small { display: block; color: var(--apagado); }
 .linhagem-no.marts { stroke: var(--destaque); }
 .linhagem-no.ml { stroke: var(--verde-texto); }
 .linhagem-nome { fill: #DCDEDF; font: 400 12px var(--fonte-texto), Arial, sans-serif; }
+
+/* Blocos de texto com conteúdo à direita: nada de metade vazia na grade de 1200px. */
+.lado-a-lado { display: grid; grid-template-columns: 1.4fr 1fr; gap: 40px; align-items: center; margin-bottom: 20px; }
+@media (max-width: 860px) { .lado-a-lado { grid-template-columns: 1fr; gap: 20px; } }
+.numeros-abertura { grid-template-columns: 1fr 1fr; }
+.numeros-abertura > div:last-child { grid-column: span 2; }
+.numeros-horas { grid-template-columns: 1fr; }
+.numeros-horas strong { font-size: 3rem; }
+.numeros-horas .destaque-forte { background: linear-gradient(135deg, #1E4A66, #16202D); }
+.numeros-horas .destaque-forte strong { color: var(--destaque); }
+.autor-nome { font-size: 1.6rem; font-weight: 300; color: #FFFFFF; margin: 0 0 10px; }
+.cartao-contato { background: var(--linha); padding: 20px; display: flex; flex-direction: column; gap: 14px; border-radius: 4px; }
+.cartao-contato > span { color: var(--apagado); font-size: 0.82rem; text-transform: uppercase; letter-spacing: 0.06em; }
+.cartao-contato .botao { margin: 0; text-align: center; }
+.cartao-links { display: flex; gap: 20px; }
