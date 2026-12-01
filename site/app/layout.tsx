@@ -3,7 +3,7 @@ import { IBM_Plex_Sans } from "next/font/google";
 import Script from "next/script";
 import "./globals.css";
 
-const texto = IBM_Plex_Sans({ subsets: ["latin"], variable: "--fonte-texto", display: "swap", weight: ["300", "400", "500", "600", "700"] });
+const texto = IBM_Plex_Sans({ subsets: ["latin"], variable: "--fonte-texto", display: "swap", weight: ["300", "400", "500", "700"] });
 
 const GA = process.env.NEXT_PUBLIC_GA_ID ?? "";
 
