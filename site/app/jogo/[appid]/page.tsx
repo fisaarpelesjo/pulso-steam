@@ -48,7 +48,7 @@ export default async function PaginaJogo({ params }: { params: Promise<{ appid: 
       <header className="topo">
         <div className="topo-dentro">
           <a href={`${BASE}/`} className="marca"><img src={`${BASE}/marca/simbolo.svg`} alt="" width={32} height={32} />Pulso <span>Steam</span></a>
-          <nav aria-label="Seções"><a href={`${BASE}/#ranking`}>Ranking</a><a href={`${BASE}/#precos`}>Preços</a><a href={`${BASE}/#pergunte`}>Pergunte</a></nav>
+          <nav aria-label="Seções"><a href={`${BASE}/#ranking`}>Ranking</a><a href={`${BASE}/#precos`}>Preços</a><a href={`${BASE}/#previsao`}>Previsão</a></nav>
         </div>
       </header>
 

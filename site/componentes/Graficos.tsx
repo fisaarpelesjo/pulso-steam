@@ -18,8 +18,10 @@ export function TabelaRanking({ linhas }: { linhas: Ranking[] }) {
             <td className="num">{l.posicao}</td>
             <td className="celula-capa"><Capa appid={l.appid} url={l.capa_url} /></td>
             <td>
-              <a href={`${process.env.NEXT_PUBLIC_BASE ?? ""}/jogo/${l.appid}/`}>{l.nome}</a>
-              <span className="barra" style={{ width: `${(l.pico / maior) * 100}%` }} aria-hidden />
+              <div className="celula-jogo">
+                <a href={`${process.env.NEXT_PUBLIC_BASE ?? ""}/jogo/${l.appid}/`}>{l.nome}</a>
+                <span className="barra" style={{ width: `${(l.pico / maior) * 100}%` }} aria-hidden />
+              </div>
             </td>
             <td className="num">{milhar(l.pico)}</td>
             <td className={`num ${l.variacao_7d_pct == null ? "" : l.variacao_7d_pct >= 0 ? "sobe" : "desce"}`}>{pct(l.variacao_7d_pct)}</td>

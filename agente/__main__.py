@@ -54,8 +54,9 @@ def main(argv: list[str]) -> int:
         base = boletim.fatos(bot.executar, bot.projeto)
         texto, por_ia = boletim.escrever(bot.cliente_ia, base)
         boletim.gravar(Path(os.environ.get("PULSO_DADOS", "dados")) / "pulso.db", date.today(), texto, por_ia)
-        for chat in bot.assinaturas.todos():
-            telegram.enviar(chat, "📰 Boletim da semana\n\n" + texto)
+        if telegram:  # Telegram desligado desde 01/12/2026: o boletim vai só para o site
+            for chat in bot.assinaturas.todos():
+                telegram.enviar(chat, "📰 Boletim da semana\n\n" + texto)
         logging.info("Boletim gravado (IA: %s)", por_ia)
         return 0
     if etapa == "alertas":

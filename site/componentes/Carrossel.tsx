@@ -16,7 +16,7 @@ function conteudo(d: Destaque): { rotulo: string; numero: string; texto: string 
     case "maior_promocao":
       return { rotulo: "Maior promoção de hoje", numero: `-${d.valor}%`, texto: `sai por ${brl(d.extra)} na loja brasileira` };
     case "mais_barato_no_brasil":
-      return { rotulo: "Mais barato no Brasil", numero: pct(d.valor, false), texto: `do preço americano convertido: ${brl(d.extra)} aqui` };
+      return { rotulo: "Mais barato no Brasil", numero: brl(d.extra), texto: `no Brasil: ${pct(d.valor, false)} do preço americano convertido pelo dólar do dia` };
     default:
       return { rotulo: "Fora do normal", numero: pct(d.valor), texto: `contra a média dos 28 dias anteriores, com ${milhar(d.extra)} jogadores` };
   }
