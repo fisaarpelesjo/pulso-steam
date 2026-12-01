@@ -13,7 +13,9 @@ from urllib.request import Request, urlopen
 URL_JOGADORES = "https://api.steampowered.com/ISteamUserStats/GetNumberOfCurrentPlayers/v1/?appid={appid}"
 URL_LOJA = "https://store.steampowered.com/api/appdetails?appids={appid}&cc={pais}&l=portuguese"
 URL_STEAMSPY = "https://steamspy.com/api.php?request={lista}"
-LISTAS_STEAMSPY = ("top100in2weeks", "top100forever", "top100owned")
+LISTAS_STEAMSPY = ("top100in2weeks", "top100forever", "top100owned", "all&page=0")
+# Da lista "all" (1.000 jogos com mais donos) ficam os de maior pico de jogadores do dia anterior.
+TOP_POR_PICO = 300
 
 Baixar = Callable[[str], dict]
 
@@ -38,11 +40,18 @@ def baixar_json(url: str, tentativas: int = 3) -> dict:
     raise RuntimeError(f"sem resposta: {url}")
 
 
-def catalogo(baixar: Baixar = baixar_json) -> list[dict]:
-    """Jogos acompanhados: a união das listas do SteamSpy, sem repetir appid."""
+def catalogo(baixar: Baixar = baixar_json, pausa: float = 3.0) -> list[dict]:
+    """Jogos acompanhados: a união das listas do SteamSpy, sem repetir appid.
+
+    O SteamSpy limita chamadas seguidas (a lista "all", uma por minuto), por isso a pausa."""
     jogos: dict[int, dict] = {}
-    for lista in LISTAS_STEAMSPY:
-        for appid, dados in baixar(URL_STEAMSPY.format(lista=lista)).items():
+    for i, lista in enumerate(LISTAS_STEAMSPY):
+        if i:
+            time.sleep(max(pausa, 61) if pausa and lista.startswith("all") else pausa)
+        resposta = baixar(URL_STEAMSPY.format(lista=lista))
+        if lista.startswith("all"):
+            resposta = dict(sorted(resposta.items(), key=lambda kv: -int(kv[1].get("ccu") or 0))[:TOP_POR_PICO])
+        for appid, dados in resposta.items():
             appid = int(appid)
             if appid not in jogos:
                 jogos[appid] = {

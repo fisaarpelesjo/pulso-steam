@@ -39,9 +39,10 @@ def abrir(banco: Path) -> sqlite3.Connection:
     return conn
 
 
-def atualizar_catalogo(conn: sqlite3.Connection, baixar=steam.baixar_json, agora: datetime | None = None) -> int:
+def atualizar_catalogo(conn: sqlite3.Connection, baixar=steam.baixar_json, agora: datetime | None = None,
+                       pausa: float = 3.0) -> int:
     agora = agora or datetime.now(timezone.utc)
-    jogos = steam.catalogo(baixar)
+    jogos = steam.catalogo(baixar, pausa)
     conn.executemany(
         "INSERT OR REPLACE INTO jogos VALUES (:appid, :nome, :desenvolvedora, :publicadora, :donos_estimados,"
         " :avaliacoes_positivas, :avaliacoes_negativas, :atualizado_em)",

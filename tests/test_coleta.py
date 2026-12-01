@@ -3,13 +3,14 @@ from datetime import date, datetime, timezone
 
 from pulso import coleta
 
+ALL = {"440": {"name": "TF2", "ccu": 50}, "10": {"name": "CS", "ccu": 5}}
 STEAMSPY = {"570": {"name": "Dota 2", "developer": "Valve", "publisher": "Valve", "owners": "200M", "positive": 10, "negative": 2},
             "730": {"name": "Counter-Strike 2", "developer": "Valve", "publisher": "Valve", "owners": "100M"}}
 
 
 def falso(url: str):
     if "steamspy" in url:
-        return STEAMSPY
+        return ALL if "request=all" in url else STEAMSPY
     if "GetNumberOfCurrentPlayers" in url:
         return {"response": {"player_count": 1000, "result": 1}} if "730" in url else {"response": {"result": 42}}
     if "appdetails" in url:
@@ -27,14 +28,14 @@ def falso(url: str):
 
 def test_catalogo_une_listas_sem_repetir(tmp_path):
     conn = coleta.abrir(tmp_path / "p.db")
-    assert coleta.atualizar_catalogo(conn, falso) == 2
-    assert coleta.atualizar_catalogo(conn, falso) == 2
-    assert conn.execute("SELECT COUNT(*) FROM jogos").fetchone()[0] == 2
+    assert coleta.atualizar_catalogo(conn, falso, pausa=0) == 4
+    assert coleta.atualizar_catalogo(conn, falso, pausa=0) == 4
+    assert conn.execute("SELECT COUNT(*) FROM jogos").fetchone()[0] == 4
 
 
 def test_jogadores_na_hora_cheia_e_sem_dado_fica_de_fora(tmp_path):
     conn = coleta.abrir(tmp_path / "p.db")
-    coleta.atualizar_catalogo(conn, falso)
+    coleta.atualizar_catalogo(conn, falso, pausa=0)
     agora = datetime(2026, 12, 1, 14, 37, tzinfo=timezone.utc)
 
     assert coleta.coletar_jogadores(conn, falso, agora=agora, pausa=0) == 1
@@ -44,7 +45,7 @@ def test_jogadores_na_hora_cheia_e_sem_dado_fica_de_fora(tmp_path):
 
 def test_loja_grava_preco_em_reais_e_nao_repete_no_dia(tmp_path):
     conn = coleta.abrir(tmp_path / "p.db")
-    coleta.atualizar_catalogo(conn, falso)
+    coleta.atualizar_catalogo(conn, falso, pausa=0)
     hoje = date(2026, 12, 1)
 
     assert coleta.coletar_loja(conn, falso, hoje=hoje, paises=("br",), pausa=0) == 1
