@@ -1,0 +1,78 @@
+table fct_jogadores_dia
+	lineageTag: fct_jogadores_dia
+
+	measure 'Pico máximo' = MAX ( fct_jogadores_dia[pico] )
+		formatString: #,0
+		lineageTag: fct_jogadores_dia.Pico máximo
+
+	measure 'Pico médio diário' = AVERAGE ( fct_jogadores_dia[pico] )
+		formatString: #,0
+		lineageTag: fct_jogadores_dia.Pico médio diário
+
+	measure 'Pico médio 7 dias antes' = CALCULATE ( [Pico médio diário], DATEADD ( calendario[Date], -7, DAY ) )
+		formatString: #,0
+		lineageTag: fct_jogadores_dia.Pico médio 7 dias antes
+
+	measure 'Variação contra 7 dias antes' = DIVIDE ( [Pico médio diário] - [Pico médio 7 dias antes], [Pico médio 7 dias antes] )
+		formatString: 0.0%
+		lineageTag: fct_jogadores_dia.Variação contra 7 dias antes
+
+	measure 'Posição no ranking' = IF ( HASONEVALUE ( dim_jogo[nome] ), RANKX ( ALLSELECTED ( dim_jogo[nome] ), [Pico médio diário], , DESC, DENSE ) )
+		formatString: 0
+		lineageTag: fct_jogadores_dia.Posição no ranking
+
+	measure 'Jogadores somados' = SUMX ( VALUES ( calendario[Date] ), CALCULATE ( SUM ( fct_jogadores_dia[pico] ) ) )
+		formatString: #,0
+		lineageTag: fct_jogadores_dia.Jogadores somados
+
+	measure 'Dias com leitura' = DISTINCTCOUNT ( fct_jogadores_dia[dia] )
+		formatString: 0
+		lineageTag: fct_jogadores_dia.Dias com leitura
+
+	column appid
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: appid
+		lineageTag: fct_jogadores_dia.appid
+
+	column dia
+		dataType: dateTime
+		formatString: dd/mm/yyyy
+		summarizeBy: none
+		sourceColumn: dia
+		lineageTag: fct_jogadores_dia.dia
+
+	column pico
+		dataType: int64
+		summarizeBy: sum
+		sourceColumn: pico
+		lineageTag: fct_jogadores_dia.pico
+
+	column media
+		dataType: int64
+		summarizeBy: sum
+		sourceColumn: media
+		lineageTag: fct_jogadores_dia.media
+
+	column minimo
+		dataType: int64
+		summarizeBy: sum
+		sourceColumn: minimo
+		lineageTag: fct_jogadores_dia.minimo
+
+	column leituras
+		dataType: int64
+		summarizeBy: sum
+		sourceColumn: leituras
+		lineageTag: fct_jogadores_dia.leituras
+
+	partition fct_jogadores_dia = m
+		mode: import
+		source =
+				let
+				    Fonte = GoogleBigQuery.Database([BillingProject = Projeto]),
+				    Projeto_ = Fonte{[Name = Projeto]}[Data],
+				    Marts = Projeto_{[Name = "marts", Kind = "Schema"]}[Data],
+				    Tabela = Marts{[Name = "fct_jogadores_dia", Kind = "Table"]}[Data]
+				in
+				    Tabela

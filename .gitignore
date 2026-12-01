@@ -8,3 +8,7 @@ credenciais/
 site/node_modules/
 site/.next/
 site/out/
+site/public/dados/
+site/next-env.d.ts
+**/.pbi/localSettings.json
+**/.pbi/cache.abf

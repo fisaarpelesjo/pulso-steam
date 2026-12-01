@@ -1,0 +1,23 @@
+relationship r1
+	fromColumn: fct_jogadores_dia.appid
+	toColumn: dim_jogo.appid
+
+relationship r2
+	fromColumn: fct_precos_dia.appid
+	toColumn: dim_jogo.appid
+
+relationship r3
+	fromColumn: mart_efeito_promocao.appid
+	toColumn: dim_jogo.appid
+
+relationship r4
+	fromColumn: mart_anomalias.appid
+	toColumn: dim_jogo.appid
+
+relationship r5
+	fromColumn: fct_jogadores_dia.dia
+	toColumn: calendario.Date
+
+relationship r6
+	fromColumn: fct_precos_dia.dia
+	toColumn: calendario.Date

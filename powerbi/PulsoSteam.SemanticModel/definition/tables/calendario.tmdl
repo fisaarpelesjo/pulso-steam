@@ -1,0 +1,26 @@
+table calendario
+	lineageTag: calendario
+	dataCategory: Time
+
+	column Date
+		dataType: dateTime
+		isKey
+		formatString: dd/mm/yyyy
+		summarizeBy: none
+		sourceColumn: [Date]
+		lineageTag: calendario.Date
+
+	column Semana = 'calendario'[Date] - WEEKDAY ( 'calendario'[Date], 3 )
+		dataType: dateTime
+		formatString: dd/mm/yyyy
+		summarizeBy: none
+		lineageTag: calendario.Semana
+
+	column 'Dia da semana' = FORMAT ( 'calendario'[Date], "ddd", "pt-BR" )
+		dataType: string
+		summarizeBy: none
+		lineageTag: calendario.DiaDaSemana
+
+	partition calendario = calculated
+		mode: import
+		source = CALENDAR ( MIN ( fct_jogadores_dia[dia] ), MAX ( fct_jogadores_dia[dia] ) )

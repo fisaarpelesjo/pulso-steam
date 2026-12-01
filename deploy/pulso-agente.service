@@ -1,0 +1,12 @@
+[Unit]
+Description=Pulso Steam: agente de IA no Telegram
+After=network-online.target
+
+[Service]
+WorkingDirectory=/root/pulso-steam
+ExecStart=/root/pulso-steam/.venv/bin/python -m agente ouvir
+Restart=always
+RestartSec=30
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,96 @@
+table fct_precos_dia
+	lineageTag: fct_precos_dia
+
+	measure 'Desconto médio' = DIVIDE ( AVERAGE ( fct_precos_dia[desconto_pct] ), 100 )
+		formatString: 0%
+		lineageTag: fct_precos_dia.Desconto médio
+
+	measure 'Jogos em promoção' = CALCULATE ( DISTINCTCOUNT ( fct_precos_dia[appid] ), fct_precos_dia[em_promocao] = TRUE () )
+		formatString: 0
+		lineageTag: fct_precos_dia.Jogos em promoção
+
+	measure 'Preço BR vs EUA (mediana)' = DIVIDE ( MEDIANX ( FILTER ( fct_precos_dia, NOT fct_precos_dia[gratuito] && fct_precos_dia[desconto_pct] = 0 ), fct_precos_dia[preco_br_vs_eua_pct] ), 100 )
+		formatString: 0%
+		lineageTag: fct_precos_dia.Preço BR vs EUA (mediana)
+
+	measure 'Preço médio em reais' = AVERAGEX ( FILTER ( fct_precos_dia, NOT fct_precos_dia[gratuito] ), fct_precos_dia[preco_brl] )
+		formatString: R$ #,0.00
+		lineageTag: fct_precos_dia.Preço médio em reais
+
+	column appid
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: appid
+		lineageTag: fct_precos_dia.appid
+
+	column dia
+		dataType: dateTime
+		formatString: dd/mm/yyyy
+		summarizeBy: none
+		sourceColumn: dia
+		lineageTag: fct_precos_dia.dia
+
+	column gratuito
+		dataType: boolean
+		summarizeBy: none
+		sourceColumn: gratuito
+		lineageTag: fct_precos_dia.gratuito
+
+	column preco_cheio_brl
+		dataType: double
+		summarizeBy: sum
+		sourceColumn: preco_cheio_brl
+		lineageTag: fct_precos_dia.preco_cheio_brl
+
+	column preco_brl
+		dataType: double
+		summarizeBy: sum
+		sourceColumn: preco_brl
+		lineageTag: fct_precos_dia.preco_brl
+
+	column desconto_pct
+		dataType: int64
+		summarizeBy: sum
+		sourceColumn: desconto_pct
+		lineageTag: fct_precos_dia.desconto_pct
+
+	column em_promocao
+		dataType: boolean
+		summarizeBy: none
+		sourceColumn: em_promocao
+		lineageTag: fct_precos_dia.em_promocao
+
+	column preco_usd
+		dataType: double
+		summarizeBy: sum
+		sourceColumn: preco_usd
+		lineageTag: fct_precos_dia.preco_usd
+
+	column ptax
+		dataType: double
+		summarizeBy: sum
+		sourceColumn: ptax
+		lineageTag: fct_precos_dia.ptax
+
+	column preco_usd_em_brl
+		dataType: double
+		summarizeBy: sum
+		sourceColumn: preco_usd_em_brl
+		lineageTag: fct_precos_dia.preco_usd_em_brl
+
+	column preco_br_vs_eua_pct
+		dataType: double
+		summarizeBy: sum
+		sourceColumn: preco_br_vs_eua_pct
+		lineageTag: fct_precos_dia.preco_br_vs_eua_pct
+
+	partition fct_precos_dia = m
+		mode: import
+		source =
+				let
+				    Fonte = GoogleBigQuery.Database([BillingProject = Projeto]),
+				    Projeto_ = Fonte{[Name = Projeto]}[Data],
+				    Marts = Projeto_{[Name = "marts", Kind = "Schema"]}[Data],
+				    Tabela = Marts{[Name = "fct_precos_dia", Kind = "Table"]}[Data]
+				in
+				    Tabela

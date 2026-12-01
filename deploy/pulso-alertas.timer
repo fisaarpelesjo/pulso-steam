@@ -1,0 +1,9 @@
+[Unit]
+Description=Pulso Steam: alerta diário (09:00 em São Paulo)
+
+[Timer]
+OnCalendar=*-*-* 12:00:00
+Persistent=true
+
+[Install]
+WantedBy=timers.target

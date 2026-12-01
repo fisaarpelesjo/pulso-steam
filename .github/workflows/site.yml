@@ -1,0 +1,56 @@
+# Publica o site no GitHub Pages: exporta os marts do BigQuery (conta só de leitura)
+# e gera o Next.js estático. Roda todo dia depois da rotina diária e a cada push no site.
+name: site
+
+on:
+  push:
+    branches: [main]
+    paths: ["site/**", "pulso/exportar.py", ".github/workflows/site.yml"]
+  schedule:
+    - cron: "30 8 * * *"      # 05:30 em São Paulo, depois do pipeline diário
+    - cron: "15 */6 * * *"    # mapa de calor das últimas 48 h atualizado ao longo do dia
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - name: Exportar dados do BigQuery
+        env:
+          GCP_PROJETO: ${{ vars.GCP_PROJETO }}
+          GCP_SA_LEITURA: ${{ secrets.GCP_SA_LEITURA }}
+        run: |
+          pip install --quiet google-cloud-bigquery
+          printf '%s' "$GCP_SA_LEITURA" > "$RUNNER_TEMP/sa.json"
+          GOOGLE_APPLICATION_CREDENTIALS="$RUNNER_TEMP/sa.json" python -m pulso.exportar site/public/dados
+      - uses: actions/setup-node@v4
+        with: { node-version: "22", cache: npm, cache-dependency-path: site/package-lock.json }
+      - name: Build
+        working-directory: site
+        env:
+          NEXT_PUBLIC_BASE: /pulso-steam
+          NEXT_PUBLIC_TELEGRAM_BOT: ${{ vars.TELEGRAM_BOT }}
+          NEXT_PUBLIC_GA_ID: ${{ vars.GA_ID }}
+        run: npm ci && npm run build
+      - uses: actions/upload-pages-artifact@v3
+        with: { path: site/out }
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment: { name: github-pages, url: "${{ steps.pages.outputs.page_url }}" }
+    steps:
+      - id: pages
+        uses: actions/deploy-pages@v4

@@ -1,0 +1,54 @@
+"""`python -m agente [ouvir|alertas|perguntar "texto"]`."""
+import logging
+import os
+import sys
+from pathlib import Path
+
+from dotenv import load_dotenv
+
+
+def montar(enviar=None):
+    import anthropic
+    from google.cloud import bigquery
+    from google.oauth2 import service_account
+
+    from . import analista
+    from .bot import Assinaturas, Bot, Telegram
+    from .orcamento import Orcamento
+
+    projeto = os.environ["GCP_PROJETO"]
+    credenciais = service_account.Credentials.from_service_account_file(os.environ["AGENTE_CREDENCIAIS"])
+    bq = bigquery.Client(project=projeto, credentials=credenciais, location="US")
+    dados = Path(os.environ.get("PULSO_DADOS", "dados"))
+    telegram = Telegram(os.environ["TELEGRAM_TOKEN"]) if os.environ.get("TELEGRAM_TOKEN") else None
+    bot = Bot(
+        anthropic.Anthropic(), projeto, analista.executor_bigquery(bq),
+        Orcamento(dados / "agente.db", float(os.environ.get("AGENTE_TETO_USD", "5")),
+                  int(os.environ.get("AGENTE_PERGUNTAS_DIA", "20"))),
+        Assinaturas(dados / "agente.db"),
+        enviar or (telegram.enviar if telegram else (lambda chat, texto: print(texto))),
+    )
+    return bot, telegram
+
+
+def main(argv: list[str]) -> int:
+    load_dotenv()
+    logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
+    etapa = argv[0] if argv else ""
+    if etapa == "perguntar":
+        bot, _ = montar(enviar=lambda chat, texto: print(texto))
+        bot.tratar("terminal", " ".join(argv[1:]))
+        return 0
+    bot, telegram = montar()
+    if etapa == "ouvir":
+        telegram.ouvir(bot.tratar)
+        return 0
+    if etapa == "alertas":
+        logging.info("Alertas enviados: %s", bot.alertar())
+        return 0
+    print(__doc__)
+    return 2
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

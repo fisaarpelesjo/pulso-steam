@@ -1,0 +1,73 @@
+table dim_jogo
+	lineageTag: dim_jogo
+
+	column appid
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: appid
+		lineageTag: dim_jogo.appid
+
+	column nome
+		dataType: string
+		summarizeBy: none
+		sourceColumn: nome
+		lineageTag: dim_jogo.nome
+
+	column desenvolvedora
+		dataType: string
+		summarizeBy: none
+		sourceColumn: desenvolvedora
+		lineageTag: dim_jogo.desenvolvedora
+
+	column publicadora
+		dataType: string
+		summarizeBy: none
+		sourceColumn: publicadora
+		lineageTag: dim_jogo.publicadora
+
+	column donos_estimados
+		dataType: string
+		summarizeBy: none
+		sourceColumn: donos_estimados
+		lineageTag: dim_jogo.donos_estimados
+
+	column nota_positiva_pct
+		dataType: double
+		summarizeBy: sum
+		sourceColumn: nota_positiva_pct
+		lineageTag: dim_jogo.nota_positiva_pct
+
+	column gratuito
+		dataType: boolean
+		summarizeBy: none
+		sourceColumn: gratuito
+		lineageTag: dim_jogo.gratuito
+
+	column genero_principal
+		dataType: string
+		summarizeBy: none
+		sourceColumn: genero_principal
+		lineageTag: dim_jogo.genero_principal
+
+	column lancamento_texto
+		dataType: string
+		summarizeBy: none
+		sourceColumn: lancamento_texto
+		lineageTag: dim_jogo.lancamento_texto
+
+	column url_loja
+		dataType: string
+		summarizeBy: none
+		sourceColumn: url_loja
+		lineageTag: dim_jogo.url_loja
+
+	partition dim_jogo = m
+		mode: import
+		source =
+				let
+				    Fonte = GoogleBigQuery.Database([BillingProject = Projeto]),
+				    Projeto_ = Fonte{[Name = Projeto]}[Data],
+				    Marts = Projeto_{[Name = "marts", Kind = "Schema"]}[Data],
+				    Tabela = Marts{[Name = "dim_jogo", Kind = "Table"]}[Data]
+				in
+				    Tabela

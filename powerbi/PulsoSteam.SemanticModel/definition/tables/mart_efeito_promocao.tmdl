@@ -1,0 +1,71 @@
+table mart_efeito_promocao
+	lineageTag: mart_efeito_promocao
+
+	measure 'Efeito médio da promoção' = DIVIDE ( AVERAGE ( mart_efeito_promocao[efeito_pct] ), 100 )
+		formatString: +0%;-0%;0%
+		lineageTag: mart_efeito_promocao.Efeito médio da promoção
+
+	measure 'Promoções medidas' = COUNTROWS ( mart_efeito_promocao )
+		formatString: 0
+		lineageTag: mart_efeito_promocao.Promoções medidas
+
+	column appid
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: appid
+		lineageTag: mart_efeito_promocao.appid
+
+	column inicio
+		dataType: dateTime
+		formatString: dd/mm/yyyy
+		summarizeBy: none
+		sourceColumn: inicio
+		lineageTag: mart_efeito_promocao.inicio
+
+	column fim
+		dataType: dateTime
+		formatString: dd/mm/yyyy
+		summarizeBy: none
+		sourceColumn: fim
+		lineageTag: mart_efeito_promocao.fim
+
+	column dias_de_promocao
+		dataType: int64
+		summarizeBy: sum
+		sourceColumn: dias_de_promocao
+		lineageTag: mart_efeito_promocao.dias_de_promocao
+
+	column desconto_pct
+		dataType: int64
+		summarizeBy: sum
+		sourceColumn: desconto_pct
+		lineageTag: mart_efeito_promocao.desconto_pct
+
+	column pico_medio_antes
+		dataType: int64
+		summarizeBy: sum
+		sourceColumn: pico_medio_antes
+		lineageTag: mart_efeito_promocao.pico_medio_antes
+
+	column pico_medio_durante
+		dataType: int64
+		summarizeBy: sum
+		sourceColumn: pico_medio_durante
+		lineageTag: mart_efeito_promocao.pico_medio_durante
+
+	column efeito_pct
+		dataType: double
+		summarizeBy: sum
+		sourceColumn: efeito_pct
+		lineageTag: mart_efeito_promocao.efeito_pct
+
+	partition mart_efeito_promocao = m
+		mode: import
+		source =
+				let
+				    Fonte = GoogleBigQuery.Database([BillingProject = Projeto]),
+				    Projeto_ = Fonte{[Name = Projeto]}[Data],
+				    Marts = Projeto_{[Name = "marts", Kind = "Schema"]}[Data],
+				    Tabela = Marts{[Name = "mart_efeito_promocao", Kind = "Table"]}[Data]
+				in
+				    Tabela

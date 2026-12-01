@@ -1,0 +1,95 @@
+import type { Movimento, Preco, Promocao, Ranking } from "@/lib/dados";
+import { brl, diaCurto, milhar, pct, usd } from "@/lib/formato";
+
+export function TabelaRanking({ linhas }: { linhas: Ranking[] }) {
+  if (!linhas.length) return <p className="vazio">O ranking sai depois do primeiro dia completo de coleta.</p>;
+  const maior = linhas[0].pico;
+  return (
+    <table className="ranking">
+      <caption>Pico de jogadores online em {diaCurto(linhas[0].dia)}, com a variação contra o mesmo dia da semana anterior.</caption>
+      <thead><tr><th scope="col">#</th><th scope="col">Jogo</th><th scope="col" className="num">Pico</th><th scope="col" className="num">7 dias</th></tr></thead>
+      <tbody>
+        {linhas.map((l) => (
+          <tr key={l.appid}>
+            <td className="num">{l.posicao}</td>
+            <td>
+              <a href={`https://store.steampowered.com/app/${l.appid}`} rel="noopener">{l.nome}</a>
+              <span className="barra" style={{ width: `${(l.pico / maior) * 100}%` }} aria-hidden />
+            </td>
+            <td className="num">{milhar(l.pico)}</td>
+            <td className={`num ${l.variacao_7d_pct == null ? "" : l.variacao_7d_pct >= 0 ? "sobe" : "desce"}`}>{pct(l.variacao_7d_pct)}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  );
+}
+
+export function Movimentos({ linhas }: { linhas: Movimento[] }) {
+  if (!linhas.length) return <p className="vazio">Com 8 dias de coleta dá para comparar semana contra semana.</p>;
+  return (
+    <ul className="movimentos">
+      {linhas.map((m) => (
+        <li key={m.nome}>
+          <strong className={m.variacao_7d_pct >= 0 ? "sobe" : "desce"}>{pct(m.variacao_7d_pct)}</strong>
+          <span>{m.nome}</span>
+          <small>{milhar(m.pico_7_dias_antes)} → {milhar(m.pico)}</small>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+// Preço brasileiro como % do americano convertido: barras divergentes em torno de 100%.
+export function PrecoRegional({ linhas }: { linhas: Preco[] }) {
+  if (!linhas.length) return <p className="vazio">Os preços aparecem depois da primeira coleta da loja.</p>;
+  const amostra = [...linhas.slice(0, 6), ...linhas.slice(-4)].filter((l, i, a) => a.findIndex((x) => x.nome === l.nome) === i);
+  const mediana = linhas[Math.floor(linhas.length / 2)].preco_br_vs_eua_pct;
+  const meio = 50;
+  return (
+    <div className="precos">
+      <p className="destaque-texto">
+        Na mediana dos {linhas.length} jogos pagos sem promoção, o preço no Brasil equivale a <strong>{pct(mediana, false)}</strong> do
+        preço americano convertido pelo dólar PTAX.
+      </p>
+      <ul>
+        {amostra.map((l) => {
+          const diferenca = Math.max(-meio, Math.min(meio, l.preco_br_vs_eua_pct - 100));
+          return (
+            <li key={l.nome}>
+              <span className="nome">{l.nome}</span>
+              <span className="trilho" aria-hidden>
+                <span className={diferenca < 0 ? "abaixo" : "acima"}
+                      style={{ width: `${(Math.abs(diferenca) / meio) * 50}%`, [diferenca < 0 ? "right" : "left"]: "50%" }} />
+              </span>
+              <span className="num">{brl(l.preco_brl)} <small>vs {usd(l.preco_usd)} ({pct(l.preco_br_vs_eua_pct, false)})</small></span>
+            </li>
+          );
+        })}
+      </ul>
+      <p className="nota">Barra à esquerda do centro: mais barato no Brasil. Escala limitada a ±{meio} pontos.</p>
+    </div>
+  );
+}
+
+export function EfeitoPromocao({ linhas }: { linhas: Promocao[] }) {
+  if (!linhas.length) {
+    return <p className="vazio">Quando um jogo entrar em promoção com 7 dias de histórico antes, o efeito aparece aqui.</p>;
+  }
+  return (
+    <table className="promocoes">
+      <thead><tr><th scope="col">Jogo</th><th scope="col" className="num">Desconto</th><th scope="col" className="num">Antes</th><th scope="col" className="num">Durante</th><th scope="col" className="num">Efeito</th></tr></thead>
+      <tbody>
+        {linhas.map((p) => (
+          <tr key={`${p.nome}${p.inicio}`}>
+            <td>{p.nome} <small>{diaCurto(p.inicio)}–{diaCurto(p.fim)}</small></td>
+            <td className="num">{p.desconto_pct}%</td>
+            <td className="num">{milhar(p.pico_medio_antes)}</td>
+            <td className="num">{milhar(p.pico_medio_durante)}</td>
+            <td className={`num ${p.efeito_pct >= 0 ? "sobe" : "desce"}`}>{pct(p.efeito_pct)}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  );
+}

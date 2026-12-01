@@ -1,0 +1,8 @@
+[Unit]
+Description=Pulso Steam: alerta diário de anomalias para quem assinou
+After=network-online.target
+
+[Service]
+Type=oneshot
+WorkingDirectory=/root/pulso-steam
+ExecStart=/root/pulso-steam/.venv/bin/python -m agente alertas

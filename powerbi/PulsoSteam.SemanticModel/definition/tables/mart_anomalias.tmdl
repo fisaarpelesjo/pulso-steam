@@ -1,0 +1,56 @@
+table mart_anomalias
+	lineageTag: mart_anomalias
+
+	column appid
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: appid
+		lineageTag: mart_anomalias.appid
+
+	column dia
+		dataType: dateTime
+		formatString: dd/mm/yyyy
+		summarizeBy: none
+		sourceColumn: dia
+		lineageTag: mart_anomalias.dia
+
+	column pico
+		dataType: int64
+		summarizeBy: sum
+		sourceColumn: pico
+		lineageTag: mart_anomalias.pico
+
+	column media_28d
+		dataType: int64
+		summarizeBy: sum
+		sourceColumn: media_28d
+		lineageTag: mart_anomalias.media_28d
+
+	column z
+		dataType: double
+		summarizeBy: sum
+		sourceColumn: z
+		lineageTag: mart_anomalias.z
+
+	column variacao_pct
+		dataType: double
+		summarizeBy: sum
+		sourceColumn: variacao_pct
+		lineageTag: mart_anomalias.variacao_pct
+
+	column tipo
+		dataType: string
+		summarizeBy: none
+		sourceColumn: tipo
+		lineageTag: mart_anomalias.tipo
+
+	partition mart_anomalias = m
+		mode: import
+		source =
+				let
+				    Fonte = GoogleBigQuery.Database([BillingProject = Projeto]),
+				    Projeto_ = Fonte{[Name = Projeto]}[Data],
+				    Marts = Projeto_{[Name = "marts", Kind = "Schema"]}[Data],
+				    Tabela = Marts{[Name = "mart_anomalias", Kind = "Table"]}[Data]
+				in
+				    Tabela
