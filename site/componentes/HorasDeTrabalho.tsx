@@ -6,7 +6,7 @@ const mediana = (valores: number[]) => {
   const v = [...valores].sort((a, b) => a - b);
   return v.length ? v[Math.floor(v.length / 2)] : null;
 };
-const horas = (n: number | null | undefined) => (n == null ? "—" : `${n.toLocaleString("pt-BR", { maximumFractionDigits: 1 })} h`);
+const horas = (n: number | null | undefined) => (n == null ? "—" : `${n.toLocaleString("pt-BR", { maximumFractionDigits: 1 })} horas de trabalho`);
 
 export function HorasDeTrabalho({ precos }: { precos: Preco[] }) {
   const validos = precos.filter((p) => p.horas_br_vs_eua != null && p.horas_trabalho_br != null);
@@ -36,8 +36,8 @@ export function HorasDeTrabalho({ precos }: { precos: Preco[] }) {
               <span className="eua" style={{ width: `${(p.horas_trabalho_eua! / maior) * 100}%` }} />
             </span>
             <span className="horas-valores">
-              <span>🇧🇷 {horas(p.horas_trabalho_br)} <small>{brl(p.preco_brl)}</small></span>
-              <span>🇺🇸 {horas(p.horas_trabalho_eua)} <small>{usd(p.preco_usd)}</small></span>
+              <span><b>Brasil</b> {horas(p.horas_trabalho_br)} <small>{brl(p.preco_brl)}</small></span>
+              <span><b>EUA</b> {horas(p.horas_trabalho_eua)} <small>{usd(p.preco_usd)}</small></span>
             </span>
           </li>
         ))}
