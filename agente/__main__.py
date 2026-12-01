@@ -21,8 +21,11 @@ def montar(enviar=None):
     bq = bigquery.Client(project=projeto, credentials=credenciais, location="US")
     dados = Path(os.environ.get("PULSO_DADOS", "dados"))
     telegram = Telegram(os.environ["TELEGRAM_TOKEN"]) if os.environ.get("TELEGRAM_TOKEN") else None
+    # Sem chave da Anthropic o bot sobe assim mesmo: comandos fixos funcionam e as
+    # perguntas livres avisam que a IA ainda não está ligada.
+    cliente_ia = anthropic.Anthropic() if os.environ.get("ANTHROPIC_API_KEY") else None
     bot = Bot(
-        anthropic.Anthropic(), projeto, analista.executor_bigquery(bq),
+        cliente_ia, projeto, analista.executor_bigquery(bq),
         Orcamento(dados / "agente.db", float(os.environ.get("AGENTE_TETO_USD", "5")),
                   int(os.environ.get("AGENTE_PERGUNTAS_DIA", "20"))),
         Assinaturas(dados / "agente.db"),

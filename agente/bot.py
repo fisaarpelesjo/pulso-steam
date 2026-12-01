@@ -108,6 +108,9 @@ class Bot:
             self.perguntar(chat, texto)
 
     def perguntar(self, chat: str, pergunta: str) -> None:
+        if self.cliente_ia is None:
+            self.enviar(chat, "As perguntas livres ainda estão sendo ligadas. Por enquanto, use /ranking ou /anomalias.")
+            return
         motivo = self.orcamento.pode_perguntar(chat)
         if motivo:
             self.enviar(chat, motivo)
