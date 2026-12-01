@@ -48,7 +48,7 @@ def test_teste_de_dados_conta_linhas_que_violam(tmp_path):
 
 def test_ndjson_converte_booleanos(tmp_path):
     conn = coleta.abrir(tmp_path / "p.db")
-    conn.execute("INSERT INTO loja VALUES (1,'br','2026-12-01','X',1,'[]','',0,'BRL',10,5,50)")
+    conn.execute("INSERT INTO loja VALUES (1,'br','2026-12-01','X',1,'[]','',0,'BRL',10,5,50,NULL)")
     linha = json.loads(armazem.ndjson(conn, "loja").decode().strip())
     assert linha["gratuito"] is True and linha["em_breve"] is False
 
