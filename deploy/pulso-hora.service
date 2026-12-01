@@ -1,0 +1,9 @@
+[Unit]
+Description=Pulso Steam: jogadores online de todo o catálogo
+After=network-online.target
+
+[Service]
+Type=oneshot
+WorkingDirectory=/root/pulso-steam
+ExecStart=/root/pulso-steam/.venv/bin/python -m pulso hora
+TimeoutStartSec=50min

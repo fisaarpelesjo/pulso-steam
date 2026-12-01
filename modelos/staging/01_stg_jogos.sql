@@ -1,0 +1,25 @@
+-- Um jogo por linha: catálogo do SteamSpy enriquecido com a página mais recente da loja brasileira.
+CREATE OR REPLACE TABLE `{{projeto}}.staging.stg_jogos` AS
+WITH loja_recente AS (
+  SELECT * EXCEPT (ordem) FROM (
+    SELECT appid, gratuito, generos, lancamento, em_breve,
+           ROW_NUMBER() OVER (PARTITION BY appid ORDER BY dia DESC) AS ordem
+    FROM `{{projeto}}.raw.loja`
+    WHERE pais = 'br'
+  ) WHERE ordem = 1
+)
+SELECT
+  j.appid,
+  j.nome,
+  NULLIF(j.desenvolvedora, '') AS desenvolvedora,
+  NULLIF(j.publicadora, '') AS publicadora,
+  NULLIF(j.donos_estimados, '') AS donos_estimados,
+  j.avaliacoes_positivas,
+  j.avaliacoes_negativas,
+  SAFE_DIVIDE(j.avaliacoes_positivas, j.avaliacoes_positivas + j.avaliacoes_negativas) AS nota_positiva,
+  l.gratuito,
+  ARRAY(SELECT JSON_VALUE(g) FROM UNNEST(JSON_QUERY_ARRAY(l.generos)) AS g) AS generos,
+  l.lancamento AS lancamento_texto,
+  l.em_breve
+FROM `{{projeto}}.raw.jogos` AS j
+LEFT JOIN loja_recente AS l USING (appid);

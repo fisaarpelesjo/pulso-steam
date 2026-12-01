@@ -1,0 +1,9 @@
+[Unit]
+Description=Pulso Steam: catálogo, loja, câmbio, carga no BigQuery, modelos e testes
+After=network-online.target
+
+[Service]
+Type=oneshot
+WorkingDirectory=/root/pulso-steam
+ExecStart=/root/pulso-steam/.venv/bin/python -m pulso dia
+TimeoutStartSec=3h

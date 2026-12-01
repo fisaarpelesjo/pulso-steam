@@ -1,0 +1,9 @@
+[Unit]
+Description=Pulso Steam: rotina diária (06:30 UTC, 03:30 em São Paulo)
+
+[Timer]
+OnCalendar=*-*-* 06:30:00
+Persistent=true
+
+[Install]
+WantedBy=timers.target
