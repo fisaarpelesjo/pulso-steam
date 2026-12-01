@@ -26,6 +26,10 @@ AJUDA = (
     "Dados: API oficial da Steam, SteamSpy e Banco Central, atualizados de hora em hora."
 )
 
+TAMANHO_MAXIMO = 300
+INTERVALO_SEGUNDOS = 30
+CACHE_SEGUNDOS = 3600
+
 SQL_RANKING = """
 SELECT posicao, nome, pico, variacao_7d_pct, dia
 FROM `{p}.marts.mart_ranking_atual` ORDER BY posicao LIMIT 10
@@ -84,10 +88,13 @@ class Assinaturas:
 
 class Bot:
     def __init__(self, cliente_ia, projeto: str, executar: analista.Executar, orcamento: Orcamento,
-                 assinaturas: Assinaturas, enviar: Callable[[str, str], None]):
+                 assinaturas: Assinaturas, enviar: Callable[[str, str], None], relogio: Callable[[], float] = time.time):
         self.cliente_ia, self.projeto, self.executar = cliente_ia, projeto, executar
         self.orcamento, self.assinaturas, self.enviar = orcamento, assinaturas, enviar
         self.historico: dict[str, deque] = defaultdict(lambda: deque(maxlen=6))
+        self.relogio = relogio
+        self.ultima: dict[str, float] = {}                  # chat -> hora da última pergunta à IA
+        self.cache: dict[str, tuple[float, str]] = {}      # pergunta normalizada -> (hora, resposta)
 
     def tratar(self, chat: str, texto: str) -> None:
         texto = (texto or "").strip()
@@ -108,18 +115,34 @@ class Bot:
             self.perguntar(chat, texto)
 
     def perguntar(self, chat: str, pergunta: str) -> None:
+        """Proteções contra abuso, da mais barata para a mais cara: tamanho, intervalo,
+        cache (mesma pergunta na última hora sai de graça) e só então o orçamento."""
         if self.cliente_ia is None:
             self.enviar(chat, "As perguntas livres ainda estão sendo ligadas. Por enquanto, use /ranking ou /anomalias.")
+            return
+        if len(pergunta) > TAMANHO_MAXIMO:
+            self.enviar(chat, f"Pergunta longa demais: use até {TAMANHO_MAXIMO} caracteres.")
+            return
+        agora = self.relogio()
+        chave = " ".join(pergunta.lower().strip(" ?!.").split())
+        guardada = self.cache.get(chave)
+        if guardada and agora - guardada[0] < CACHE_SEGUNDOS:
+            self.enviar(chat, guardada[1])
+            return
+        if agora - self.ultima.get(chat, -INTERVALO_SEGUNDOS) < INTERVALO_SEGUNDOS:
+            self.enviar(chat, f"Espere {INTERVALO_SEGUNDOS} segundos entre uma pergunta e outra.")
             return
         motivo = self.orcamento.pode_perguntar(chat)
         if motivo:
             self.enviar(chat, motivo)
             return
+        self.ultima[chat] = agora
         resultado = analista.responder(self.cliente_ia, self.projeto, self.executar, list(self.historico[chat])[-4:],
-                                       pergunta[:1000])
+                                       pergunta)
         self.orcamento.registrar(chat, resultado["entrada"], resultado["saida"], analista.agora())
-        self.historico[chat].extend([{"role": "user", "content": pergunta[:1000]},
+        self.historico[chat].extend([{"role": "user", "content": pergunta},
                                      {"role": "assistant", "content": resultado["texto"]}])
+        self.cache[chave] = (agora, resultado["texto"])
         self.enviar(chat, resultado["texto"])
 
     def alertar(self) -> int:
@@ -166,6 +189,8 @@ class Telegram:
             for atualizacao in resposta.get("result", []):
                 deslocamento = atualizacao["update_id"] + 1
                 mensagem = atualizacao.get("message") or {}
+                if (mensagem.get("chat") or {}).get("type") != "private":
+                    continue  # só conversa privada: grupos expõem o bot a muita gente de uma vez
                 chat, texto = str((mensagem.get("chat") or {}).get("id", "")), mensagem.get("text")
                 if not chat or not texto:
                     continue

@@ -36,10 +36,10 @@ def test_orcamento_bloqueia_no_teto_e_por_pessoa(tmp_path):
     o = Orcamento(tmp_path / "a.db", teto_mensal_usd=0.001, perguntas_por_dia=2)
     agora = datetime(2026, 12, 1, 12, tzinfo=timezone.utc)
     assert o.pode_perguntar("c", agora) is None
-    o.registrar("c", 1000, 100, agora)
-    assert o.pode_perguntar("c", agora) is None          # US$ 0,00015 < 0,001
+    o.registrar("c", 1000, 100, agora)                   # US$ 0,00015 passa do teto do dia (0,001/30)
+    assert "hoje" in o.pode_perguntar("c", agora)
     o.registrar("c", 10_000, 0, agora.replace(minute=1))
-    assert "limite" in o.pode_perguntar("outro", agora).lower()
+    assert "mês" in o.pode_perguntar("outro", agora)
 
     o2 = Orcamento(tmp_path / "b.db", teto_mensal_usd=5, perguntas_por_dia=2)
     o2.registrar("c", 1, 1, agora)
@@ -95,3 +95,35 @@ def test_bot_ranking_sem_ia_e_alertas(tmp_path):
 
 def test_texto_ranking_vazio():
     assert "não tenho dados" in texto_ranking([]).lower()
+
+
+def test_teto_diario_global_protege_o_mes(tmp_path):
+    o = Orcamento(tmp_path / "d.db", teto_mensal_usd=3.0, perguntas_por_dia=100)   # teto do dia: 0,10
+    agora = datetime(2026, 12, 1, 12, tzinfo=timezone.utc)
+    o.registrar("a", 1_000_000, 0, agora)                                          # US$ 0,10 numa pessoa
+    assert "amanhã" in o.pode_perguntar("b", agora)                                # bloqueia todo mundo hoje
+    assert o.pode_perguntar("b", agora.replace(day=2)) is None                     # volta no dia seguinte
+
+
+def test_bot_contra_abuso_cache_intervalo_e_tamanho(tmp_path):
+    enviadas, chamadas = [], []
+
+    class IA:
+        def create(self, **kw):
+            chamadas.append(kw)
+            return SimpleNamespace(stop_reason="end_turn", usage=SimpleNamespace(input_tokens=10, output_tokens=5),
+                                   content=[SimpleNamespace(type="text", text="Resposta.")])
+
+    relogio = [1000.0]
+    bot = Bot(SimpleNamespace(messages=IA()), P, lambda sql: [], Orcamento(tmp_path / "a.db"), Assinaturas(tmp_path / "a.db"),
+              lambda chat, texto: enviadas.append(texto), relogio=lambda: relogio[0])
+
+    bot.tratar("1", "Qual jogo mais cresceu?")
+    bot.tratar("1", "outra pergunta")                       # 5 s depois: espera
+    relogio[0] += 40
+    bot.tratar("2", "  qual JOGO mais cresceu? ")           # mesma pergunta de outra pessoa: cache
+    bot.tratar("3", "x" * 301)                              # longa demais
+
+    assert len(chamadas) == 1
+    assert enviadas[0] == "Resposta." and "segundos" in enviadas[1]
+    assert enviadas[2] == "Resposta." and "300" in enviadas[3]
