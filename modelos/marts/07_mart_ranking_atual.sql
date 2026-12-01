@@ -8,6 +8,7 @@ WITH ultimo AS (
 SELECT
   hoje.appid,
   d.nome,
+  d.capa_url,
   d.genero_principal,
   d.gratuito,
   hoje.dia,

@@ -20,7 +20,8 @@ def falso(url: str):
         return {"730": {"success": True, "data": {
             "name": "Counter-Strike 2", "is_free": False, "genres": [{"description": "Ação"}],
             "release_date": {"date": "21 ago. 2012", "coming_soon": False},
-            "price_overview": {"currency": "BRL", "initial": 5999, "final": 2999, "discount_percent": 50}}}}
+            "price_overview": {"currency": "BRL", "initial": 5999, "final": 2999, "discount_percent": 50},
+            "header_image": "https://cdn/730/header_abc.jpg"}}}
     if "bcb.gov.br" in url:
         return [{"data": "28/11/2026", "valor": "5.4321"}]
     raise AssertionError(url)
@@ -52,6 +53,7 @@ def test_loja_grava_preco_em_reais_e_nao_repete_no_dia(tmp_path):
     assert coleta.coletar_loja(conn, falso, hoje=hoje, paises=("br",), pausa=0) == 0
     linha = conn.execute("SELECT * FROM loja").fetchone()
     assert (linha["preco_final"], linha["desconto_pct"], linha["moeda"]) == (29.99, 50, "BRL")
+    assert linha["capa"] == "https://cdn/730/header_abc.jpg"
 
 
 def test_ptax(tmp_path):

@@ -9,7 +9,7 @@ WITH recente AS (
 top AS (
   SELECT appid, MAX(jogadores) AS pico FROM recente GROUP BY appid ORDER BY pico DESC LIMIT 12
 )
-SELECT r.appid, d.nome, t.pico AS pico_periodo, r.coletado_em, r.jogadores
+SELECT r.appid, d.nome, d.capa_url, t.pico AS pico_periodo, r.coletado_em, r.jogadores
 FROM recente AS r
 JOIN top AS t USING (appid)
 JOIN `{{projeto}}.marts.dim_jogo` AS d USING (appid);

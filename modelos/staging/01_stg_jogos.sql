@@ -2,7 +2,7 @@
 CREATE OR REPLACE TABLE `{{projeto}}.staging.stg_jogos` AS
 WITH loja_recente AS (
   SELECT * EXCEPT (ordem) FROM (
-    SELECT appid, nome, gratuito, generos, lancamento, em_breve,
+    SELECT appid, nome, capa, gratuito, generos, lancamento, em_breve,
            ROW_NUMBER() OVER (PARTITION BY appid ORDER BY dia DESC) AS ordem
     FROM `{{projeto}}.raw.loja`
     WHERE pais = 'br'
@@ -20,6 +20,7 @@ SELECT
   l.gratuito,
   ARRAY(SELECT JSON_VALUE(g) FROM UNNEST(JSON_QUERY_ARRAY(l.generos)) AS g) AS generos,
   l.lancamento AS lancamento_texto,
-  l.em_breve
+  l.em_breve,
+  NULLIF(l.capa, '') AS capa
 FROM `{{projeto}}.raw.jogos` AS j
 LEFT JOIN loja_recente AS l USING (appid);

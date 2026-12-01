@@ -92,4 +92,6 @@ def detalhes_loja(appid: int, pais: str, baixar: Baixar = baixar_json) -> dict |
         "preco_inicial": preco.get("initial", 0) / 100 if preco else None,
         "preco_final": preco.get("final", 0) / 100 if preco else None,
         "desconto_pct": preco.get("discount_percent", 0) if preco else 0,
+        # Jogos recentes têm a capa num endereço com hash; a loja informa o certo.
+        "capa": dados.get("capsule_image") or dados.get("header_image") or "",
     }

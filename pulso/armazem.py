@@ -23,7 +23,8 @@ TABELAS_RAW = {
     "jogadores": ([("appid", "INT64"), ("coletado_em", "TIMESTAMP"), ("jogadores", "INT64")], "coletado_em"),
     "loja": ([("appid", "INT64"), ("pais", "STRING"), ("dia", "DATE"), ("nome", "STRING"), ("gratuito", "BOOL"),
               ("generos", "STRING"), ("lancamento", "STRING"), ("em_breve", "BOOL"), ("moeda", "STRING"),
-              ("preco_inicial", "FLOAT64"), ("preco_final", "FLOAT64"), ("desconto_pct", "INT64")], None),
+              ("preco_inicial", "FLOAT64"), ("preco_final", "FLOAT64"), ("desconto_pct", "INT64"),
+              ("capa", "STRING")], None),
     "ptax": ([("dia", "DATE"), ("ptax", "FLOAT64")], None),
 }
 

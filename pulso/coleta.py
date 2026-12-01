@@ -24,7 +24,7 @@ CREATE TABLE IF NOT EXISTS jogadores (
 CREATE TABLE IF NOT EXISTS loja (
     appid INTEGER, pais TEXT, dia TEXT, nome TEXT, gratuito INTEGER, generos TEXT,
     lancamento TEXT, em_breve INTEGER, moeda TEXT, preco_inicial REAL, preco_final REAL,
-    desconto_pct INTEGER,
+    desconto_pct INTEGER, capa TEXT,
     PRIMARY KEY (appid, pais, dia)
 );
 CREATE TABLE IF NOT EXISTS ptax (dia TEXT PRIMARY KEY, ptax REAL);
@@ -36,6 +36,9 @@ def abrir(banco: Path) -> sqlite3.Connection:
     conn = sqlite3.connect(banco)
     conn.row_factory = sqlite3.Row
     conn.executescript(ESQUEMA)
+    colunas = {c[1] for c in conn.execute("PRAGMA table_info(loja)")}
+    if "capa" not in colunas:  # bancos criados antes da coluna existir
+        conn.execute("ALTER TABLE loja ADD COLUMN capa TEXT")
     return conn
 
 
@@ -86,9 +89,9 @@ def coletar_loja(conn: sqlite3.Connection, baixar=steam.baixar_json, hoje: date 
                 d = None
             if d:
                 conn.execute(
-                    "INSERT OR REPLACE INTO loja VALUES (?,?,?,?,?,?,?,?,?,?,?,?)",
+                    "INSERT OR REPLACE INTO loja VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)",
                     (appid, pais, hoje.isoformat(), d["nome"], int(d["gratuito"]), json.dumps(d["generos"], ensure_ascii=False),
-                     d["lancamento"], int(d["em_breve"]), d["moeda"], d["preco_inicial"], d["preco_final"], d["desconto_pct"]))
+                     d["lancamento"], int(d["em_breve"]), d["moeda"], d["preco_inicial"], d["preco_final"], d["desconto_pct"], d["capa"]))
                 gravados += 1
             time.sleep(pausa)
         conn.commit()

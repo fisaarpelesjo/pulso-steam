@@ -1,3 +1,7 @@
+// Capa pequena do jogo no CDN público da Steam (231x87).
+export const capa = (appid: number, url?: string | null) =>
+  url || `https://cdn.cloudflare.steamstatic.com/steam/apps/${appid}/capsule_231x87.jpg`;
+
 const inteiro = new Intl.NumberFormat("pt-BR");
 const reais = new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" });
 const dolares = new Intl.NumberFormat("pt-BR", { style: "currency", currency: "USD" });

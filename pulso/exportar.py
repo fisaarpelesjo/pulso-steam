@@ -19,33 +19,33 @@ CONSULTAS = {
                (SELECT MAX(coletado_em) FROM `{p}.marts.mart_calor_recente`) AS atualizado_em
     """,
     "calor": """
-        SELECT appid, nome, pico_periodo, coletado_em, jogadores
+        SELECT appid, nome, capa_url, pico_periodo, coletado_em, jogadores
         FROM `{p}.marts.mart_calor_recente` ORDER BY pico_periodo DESC, coletado_em
     """,
     "ranking": """
-        SELECT posicao, appid, nome, genero_principal, gratuito, pico, variacao_7d_pct, preco_brl, desconto_pct, dia
+        SELECT posicao, appid, nome, capa_url, genero_principal, gratuito, pico, variacao_7d_pct, preco_brl, desconto_pct, dia
         FROM `{p}.marts.mart_ranking_atual` ORDER BY posicao LIMIT 25
     """,
     "movimentos": """
-        SELECT nome, pico, pico_7_dias_antes, variacao_7d_pct FROM `{p}.marts.mart_ranking_atual`
+        SELECT appid, nome, capa_url, pico, pico_7_dias_antes, variacao_7d_pct FROM `{p}.marts.mart_ranking_atual`
         WHERE variacao_7d_pct IS NOT NULL AND pico_7_dias_antes >= 2000
         ORDER BY ABS(variacao_7d_pct) DESC LIMIT 10
     """,
     "promocoes": """
-        SELECT d.nome, e.inicio, e.fim, e.dias_de_promocao, e.desconto_pct, e.pico_medio_antes,
+        SELECT d.appid, d.nome, d.capa_url, e.inicio, e.fim, e.dias_de_promocao, e.desconto_pct, e.pico_medio_antes,
                e.pico_medio_durante, e.efeito_pct
         FROM `{p}.marts.mart_efeito_promocao` AS e JOIN `{p}.marts.dim_jogo` AS d USING (appid)
         WHERE e.efeito_pct IS NOT NULL ORDER BY e.inicio DESC LIMIT 12
     """,
     "precos": """
-        SELECT d.nome, f.preco_brl, f.preco_usd, f.ptax, f.preco_usd_em_brl, f.preco_br_vs_eua_pct
+        SELECT d.appid, d.nome, d.capa_url, f.preco_brl, f.preco_usd, f.ptax, f.preco_usd_em_brl, f.preco_br_vs_eua_pct
         FROM `{p}.marts.fct_precos_dia` AS f JOIN `{p}.marts.dim_jogo` AS d USING (appid)
         WHERE f.dia = (SELECT MAX(dia) FROM `{p}.marts.fct_precos_dia`)
           AND NOT f.gratuito AND f.preco_br_vs_eua_pct IS NOT NULL AND f.desconto_pct = 0
         ORDER BY f.preco_br_vs_eua_pct
     """,
     "anomalias": """
-        SELECT d.nome, a.dia, a.pico, a.media_28d, a.variacao_pct, a.tipo
+        SELECT d.appid, d.nome, d.capa_url, a.dia, a.pico, a.media_28d, a.variacao_pct, a.tipo
         FROM `{p}.marts.mart_anomalias` AS a JOIN `{p}.marts.dim_jogo` AS d USING (appid)
         ORDER BY a.dia DESC, ABS(a.z) DESC LIMIT 10
     """,
