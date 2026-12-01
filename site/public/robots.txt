@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://fisaarpelesjo.github.io/pulso-steam/sitemap.xml

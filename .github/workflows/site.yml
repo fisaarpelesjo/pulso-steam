@@ -43,6 +43,7 @@ jobs:
           NEXT_PUBLIC_BASE: /pulso-steam
           NEXT_PUBLIC_TELEGRAM_BOT: ${{ vars.TELEGRAM_BOT }}
           NEXT_PUBLIC_GA_ID: ${{ vars.GA_ID }}
+          NEXT_PUBLIC_GOOGLE_VERIFICACAO: ${{ vars.GOOGLE_VERIFICACAO }}
         run: npm ci && npm run build
       - uses: actions/upload-pages-artifact@v3
         with: { path: site/out }
