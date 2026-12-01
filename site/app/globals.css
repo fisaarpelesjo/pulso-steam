@@ -53,6 +53,7 @@ main > section.abertura { border-top: 0; padding-top: 2rem; }
 .calor-jogo { font: 500 12px var(--fonte-texto), sans-serif; fill: var(--tinta); }
 .calor-hora { font: 400 10px var(--fonte-texto), sans-serif; fill: var(--apagado); }
 .calor figcaption { margin-top: 0.75rem; font-size: 0.85rem; color: var(--apagado); }
+.nota-calor { display: block; margin-bottom: 0.35rem; }
 .legenda i { display: inline-block; width: 14px; height: 10px; margin: 0 1px; vertical-align: middle; border-radius: 2px; }
 
 .duas-colunas { display: grid; grid-template-columns: 3fr 2fr; gap: 3rem; }

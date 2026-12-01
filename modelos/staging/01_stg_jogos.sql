@@ -2,7 +2,7 @@
 CREATE OR REPLACE TABLE `{{projeto}}.staging.stg_jogos` AS
 WITH loja_recente AS (
   SELECT * EXCEPT (ordem) FROM (
-    SELECT appid, gratuito, generos, lancamento, em_breve,
+    SELECT appid, nome, gratuito, generos, lancamento, em_breve,
            ROW_NUMBER() OVER (PARTITION BY appid ORDER BY dia DESC) AS ordem
     FROM `{{projeto}}.raw.loja`
     WHERE pais = 'br'
@@ -10,7 +10,7 @@ WITH loja_recente AS (
 )
 SELECT
   j.appid,
-  j.nome,
+  COALESCE(NULLIF(l.nome, ''), j.nome) AS nome,  -- a loja tem o nome atual (ex.: Counter-Strike 2)
   NULLIF(j.desenvolvedora, '') AS desenvolvedora,
   NULLIF(j.publicadora, '') AS publicadora,
   NULLIF(j.donos_estimados, '') AS donos_estimados,

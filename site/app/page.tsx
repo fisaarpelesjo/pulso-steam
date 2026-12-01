@@ -44,7 +44,7 @@ export default function Pagina() {
 
         <section id="ranking" className="duas-colunas">
           <div>
-            <h2>Mais jogados ontem</h2>
+            <h2>Mais jogados</h2>
             <TabelaRanking linhas={d.ranking} />
           </div>
           <div>

@@ -1,7 +1,9 @@
--- Retrato do último dia com leituras: ranking por pico e variação contra 7 dias antes.
+-- Retrato do último dia completo (ou do dia atual, enquanto só existe ele): ranking por pico e variação contra 7 dias antes.
 CREATE OR REPLACE TABLE `{{projeto}}.marts.mart_ranking_atual` AS
 WITH ultimo AS (
-  SELECT MAX(dia) AS dia FROM `{{projeto}}.marts.fct_jogadores_dia`
+  SELECT COALESCE(
+    (SELECT MAX(dia) FROM `{{projeto}}.marts.fct_jogadores_dia` WHERE dia < CURRENT_DATE('America/Sao_Paulo')),
+    (SELECT MAX(dia) FROM `{{projeto}}.marts.fct_jogadores_dia`)) AS dia
 )
 SELECT
   hoje.appid,
