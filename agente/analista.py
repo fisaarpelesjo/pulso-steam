@@ -14,6 +14,10 @@ from .sql_seguro import SqlRecusado, validar
 
 MODELO = "claude-haiku-5-5"
 MAX_PASSOS = 6
+FORA_DO_ASSUNTO = (
+    "Eu só respondo sobre os dados de jogadores, preços e promoções dos jogos da Steam que acompanho. "
+    "Tente, por exemplo: quais jogos mais cresceram essa semana? Ou mande /ranking."
+)
 CATALOGO = Path(__file__).with_name("catalogo.md")
 
 FERRAMENTA_CONSULTAR = {
@@ -57,7 +61,7 @@ def responder(cliente, projeto: str, executar: Executar, historico: list[dict], 
     for _ in range(MAX_PASSOS):
         resposta = cliente.messages.create(
             model=MODELO,
-            max_tokens=4000,
+            max_tokens=1500,
             system=sistema(projeto),
             output_config={"effort": "low"},
             tools=[FERRAMENTA_CONSULTAR],
@@ -69,6 +73,10 @@ def responder(cliente, projeto: str, executar: Executar, historico: list[dict], 
             return {"texto": "Não consigo responder essa pergunta.", "entrada": entrada, "saida": saida, "consultas": consultas}
         if resposta.stop_reason != "tool_use":
             texto = "".join(b.text for b in resposta.content if b.type == "text").strip()
+            if not consultas:
+                # Sem nenhuma consulta aos dados, a resposta veio do conhecimento geral do
+                # modelo: fora do assunto. Não é mostrada, mesmo que o prompt tenha sido contornado.
+                texto = FORA_DO_ASSUNTO
             return {"texto": texto or "Não encontrei uma resposta.", "entrada": entrada, "saida": saida, "consultas": consultas}
 
         mensagens.append({"role": "assistant", "content": resposta.content})

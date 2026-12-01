@@ -13,7 +13,7 @@ def montar(enviar=None):
     from google.oauth2 import service_account
 
     from . import analista
-    from .bot import Assinaturas, Bot, Telegram
+    from .bot import Assinaturas, Bot, Porteiro, Telegram
     from .orcamento import Orcamento
 
     projeto = os.environ["GCP_PROJETO"]
@@ -30,6 +30,8 @@ def montar(enviar=None):
                   int(os.environ.get("AGENTE_PERGUNTAS_DIA", "20"))),
         Assinaturas(dados / "agente.db"),
         enviar or (telegram.enviar if telegram else (lambda chat, texto: print(texto))),
+        porteiro=None if enviar else Porteiro(dados / "agente.db"),
+        enviar_botoes=telegram.enviar_botoes if (telegram and not enviar) else None,
     )
     return bot, telegram
 
@@ -44,10 +46,12 @@ def main(argv: list[str]) -> int:
         return 0
     bot, telegram = montar()
     if etapa == "ouvir":
-        telegram.ouvir(bot.tratar)
+        telegram.ouvir(bot.tratar, bot.tratar_botao)
         return 0
     if etapa == "alertas":
         logging.info("Alertas enviados: %s", bot.alertar())
+        if dono := os.environ.get("AGENTE_DONO_CHAT"):
+            telegram.enviar(dono, bot.relatorio())
         return 0
     print(__doc__)
     return 2

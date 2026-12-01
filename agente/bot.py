@@ -1,6 +1,7 @@
 """Bot do Telegram: comandos prontos (sem custo de IA) e perguntas livres para o analista."""
 import json
 import logging
+import random
 import sqlite3
 import time
 from collections import defaultdict, deque
@@ -86,17 +87,82 @@ class Assinaturas:
         return [c for (c,) in self.conn.execute("SELECT chat FROM alertas")]
 
 
+EMOJIS = ["🎮", "🚀", "🍕", "⚽", "🎸", "🐱", "🌵", "🍩"]
+RAJADA_MENSAGENS = 15      # mais que isso em 60 s bloqueia o chat
+BLOQUEIO_SEGUNDOS = 24 * 3600
+
+
+class Porteiro:
+    """Verificação humana no primeiro contato e bloqueio de quem manda rajadas."""
+
+    def __init__(self, banco: Path, sortear: Callable[[list], list] | None = None):
+        self.conn = sqlite3.connect(banco, check_same_thread=False)
+        self.conn.execute("CREATE TABLE IF NOT EXISTS verificados (chat TEXT PRIMARY KEY)")
+        self.conn.execute("CREATE TABLE IF NOT EXISTS bloqueados (chat TEXT PRIMARY KEY, ate REAL)")
+        self.conn.commit()
+        self.sortear = sortear or (lambda itens: random.sample(itens, len(itens)))
+        self.desafios: dict[str, str] = {}
+        self.mensagens: dict[str, deque] = defaultdict(lambda: deque(maxlen=RAJADA_MENSAGENS + 1))
+
+    def verificado(self, chat: str) -> bool:
+        return bool(self.conn.execute("SELECT 1 FROM verificados WHERE chat = ?", (chat,)).fetchone())
+
+    def desafio(self, chat: str) -> tuple[str, list[str]]:
+        opcoes = self.sortear(EMOJIS)[:4]
+        certo = random.choice(opcoes)
+        self.desafios[chat] = certo
+        return f"Antes de começar, toque no {certo} para confirmar que você é uma pessoa.", opcoes
+
+    def responder(self, chat: str, escolha: str) -> bool:
+        if self.desafios.pop(chat, None) == escolha:
+            self.conn.execute("INSERT OR IGNORE INTO verificados VALUES (?)", (chat,))
+            self.conn.commit()
+            return True
+        return False
+
+    def bloqueado(self, chat: str, agora: float) -> bool:
+        linha = self.conn.execute("SELECT ate FROM bloqueados WHERE chat = ?", (chat,)).fetchone()
+        return bool(linha and linha[0] > agora)
+
+    def contar(self, chat: str, agora: float) -> bool:
+        """Registra a mensagem; True se o chat acabou de ser bloqueado por rajada."""
+        fila = self.mensagens[chat]
+        fila.append(agora)
+        if len(fila) > RAJADA_MENSAGENS and agora - fila[0] < 60:
+            self.conn.execute("INSERT OR REPLACE INTO bloqueados VALUES (?, ?)", (chat, agora + BLOQUEIO_SEGUNDOS))
+            self.conn.commit()
+            return True
+        return False
+
+    def bloqueados_ativos(self, agora: float) -> int:
+        return self.conn.execute("SELECT COUNT(*) FROM bloqueados WHERE ate > ?", (agora,)).fetchone()[0]
+
+
 class Bot:
     def __init__(self, cliente_ia, projeto: str, executar: analista.Executar, orcamento: Orcamento,
-                 assinaturas: Assinaturas, enviar: Callable[[str, str], None], relogio: Callable[[], float] = time.time):
+                 assinaturas: Assinaturas, enviar: Callable[[str, str], None], relogio: Callable[[], float] = time.time,
+                 porteiro: Porteiro | None = None, enviar_botoes: Callable[[str, str, list], None] | None = None):
         self.cliente_ia, self.projeto, self.executar = cliente_ia, projeto, executar
         self.orcamento, self.assinaturas, self.enviar = orcamento, assinaturas, enviar
+        self.porteiro = porteiro
+        self.enviar_botoes = enviar_botoes or (lambda chat, texto, opcoes: enviar(chat, texto + " " + " ".join(opcoes)))
         self.historico: dict[str, deque] = defaultdict(lambda: deque(maxlen=6))
         self.relogio = relogio
         self.ultima: dict[str, float] = {}                  # chat -> hora da última pergunta à IA
         self.cache: dict[str, tuple[float, str]] = {}      # pergunta normalizada -> (hora, resposta)
 
     def tratar(self, chat: str, texto: str) -> None:
+        if self.porteiro:
+            agora = self.relogio()
+            if self.porteiro.bloqueado(chat, agora):
+                return  # silêncio: não gasta nada com quem está bloqueado
+            if self.porteiro.contar(chat, agora):
+                self.enviar(chat, "Muitas mensagens seguidas. O bot fica indisponível para você por 24 horas.")
+                return
+            if not self.porteiro.verificado(chat):
+                pergunta, opcoes = self.porteiro.desafio(chat)
+                self.enviar_botoes(chat, pergunta, opcoes)
+                return
         texto = (texto or "").strip()
         comando = texto.split()[0].split("@")[0].lower() if texto.startswith("/") else ""
         if comando in ("/start", "/ajuda", "/help"):
@@ -145,6 +211,30 @@ class Bot:
         self.cache[chave] = (agora, resultado["texto"])
         self.enviar(chat, resultado["texto"])
 
+    def tratar_botao(self, chat: str, escolha: str) -> None:
+        if not self.porteiro or self.porteiro.bloqueado(chat, self.relogio()):
+            return
+        if self.porteiro.responder(chat, escolha):
+            self.enviar(chat, "Pronto! " + AJUDA)
+        else:
+            pergunta, opcoes = self.porteiro.desafio(chat)
+            self.enviar_botoes(chat, "Não foi esse. " + pergunta, opcoes)
+
+    def relatorio(self) -> str:
+        """Resumo de uso para o dono do bot: perguntas, pessoas, gasto e bloqueios."""
+        o = self.orcamento
+        hoje = analista.agora()
+        perguntas, pessoas = o.conn.execute(
+            "SELECT COUNT(*), COUNT(DISTINCT chat) FROM gasto WHERE quando LIKE ?", (hoje.strftime("%Y-%m-%d") + "%",)).fetchone()
+        bloqueados = self.porteiro.bloqueados_ativos(self.relogio()) if self.porteiro else 0
+        return "\n".join([
+            f"📊 Pulso, uso de hoje ({hoje:%d/%m})",
+            f"Perguntas à IA: {perguntas}, de {pessoas} pessoa(s)",
+            f"Gasto do dia: US$ {o.gasto_no_dia():.3f} de US$ {o.teto / 30:.3f}",
+            f"Gasto do mês: US$ {o.gasto_no_mes():.2f} de US$ {o.teto:.2f}",
+            f"Chats bloqueados por rajada: {bloqueados}",
+        ])
+
     def alertar(self) -> int:
         linhas = self.executar(SQL_ANOMALIAS.format(p=self.projeto, dias=0))
         if not linhas:
@@ -171,13 +261,17 @@ class Telegram:
         for i in range(0, len(texto), 4000):
             self._post("sendMessage", {"chat_id": chat, "text": texto[i:i + 4000]})
 
+    def enviar_botoes(self, chat: str, texto: str, opcoes: list) -> None:
+        teclado = {"inline_keyboard": [[{"text": o, "callback_data": o} for o in opcoes]]}
+        self._post("sendMessage", {"chat_id": chat, "text": texto, "reply_markup": teclado})
+
     def digitando(self, chat: str) -> None:
         try:
             self._post("sendChatAction", {"chat_id": chat, "action": "typing"}, timeout=10)
         except Exception:
             pass
 
-    def ouvir(self, tratar: Callable[[str, str], None]) -> None:
+    def ouvir(self, tratar: Callable[[str, str], None], tratar_botao: Callable[[str, str], None] | None = None) -> None:
         deslocamento = 0
         while True:
             try:
@@ -188,6 +282,16 @@ class Telegram:
                 continue
             for atualizacao in resposta.get("result", []):
                 deslocamento = atualizacao["update_id"] + 1
+                botao = atualizacao.get("callback_query")
+                if botao and tratar_botao:
+                    try:
+                        self._post("answerCallbackQuery", {"callback_query_id": botao["id"]}, timeout=10)
+                        origem = botao.get("message") or {}
+                        if (origem.get("chat") or {}).get("type") == "private":
+                            tratar_botao(str(origem["chat"]["id"]), botao.get("data", ""))
+                    except Exception:
+                        log.exception("falha no botão")
+                    continue
                 mensagem = atualizacao.get("message") or {}
                 if (mensagem.get("chat") or {}).get("type") != "private":
                     continue  # só conversa privada: grupos expõem o bot a muita gente de uma vez

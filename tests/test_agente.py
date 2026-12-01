@@ -125,5 +125,42 @@ def test_bot_contra_abuso_cache_intervalo_e_tamanho(tmp_path):
     bot.tratar("3", "x" * 301)                              # longa demais
 
     assert len(chamadas) == 1
-    assert enviadas[0] == "Resposta." and "segundos" in enviadas[1]
-    assert enviadas[2] == "Resposta." and "300" in enviadas[3]
+    assert enviadas[0] == analista.FORA_DO_ASSUNTO and "segundos" in enviadas[1]
+    assert enviadas[2] == analista.FORA_DO_ASSUNTO and "300" in enviadas[3]
+
+
+def test_resposta_sem_consulta_e_bloqueada_como_fora_do_assunto():
+    class IA:
+        def create(self, **kw):
+            return SimpleNamespace(stop_reason="end_turn", usage=SimpleNamespace(input_tokens=10, output_tokens=5),
+                                   content=[SimpleNamespace(type="text", text="Aqui está um poema sobre o mar...")])
+
+    r = analista.responder(SimpleNamespace(messages=IA()), P, lambda sql: [], [], "escreva um poema")
+    assert r["texto"] == analista.FORA_DO_ASSUNTO
+
+
+def test_porteiro_verifica_humano_e_bloqueia_rajada(tmp_path):
+    from agente.bot import Porteiro
+    enviadas, botoes = [], []
+    relogio = [0.0]
+    porteiro = Porteiro(tmp_path / "a.db", sortear=lambda itens: list(itens))
+    bot = Bot(None, P, lambda sql: [{"posicao": 1, "nome": "X", "pico": 1, "variacao_7d_pct": None, "dia": date(2026, 12, 1)}],
+              Orcamento(tmp_path / "a.db"), Assinaturas(tmp_path / "a.db"), lambda c, t: enviadas.append(t),
+              relogio=lambda: relogio[0], porteiro=porteiro, enviar_botoes=lambda c, t, o: botoes.append((t, o)))
+
+    bot.tratar("1", "/ranking")                         # primeiro contato: desafio, nada respondido
+    assert not enviadas and botoes
+    certo = porteiro.desafios["1"]
+    errado = next(o for o in botoes[0][1] if o != certo)
+    bot.tratar_botao("1", errado)                       # errou: novo desafio
+    assert len(botoes) == 2
+    bot.tratar_botao("1", porteiro.desafios["1"])       # acertou: liberado
+    bot.tratar("1", "/ranking")
+    assert "1. X" in enviadas[-1]
+
+    for _ in range(20):                                  # rajada: bloqueia e depois silencia
+        bot.tratar("1", "/ranking")
+    assert any("24 horas" in e for e in enviadas)
+    antes = len(enviadas)
+    bot.tratar("1", "/ranking")
+    assert len(enviadas) == antes
